@@ -1,0 +1,21 @@
+# Ambiente local. Credenciais fictícias; dados reais nunca entram aqui.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: finance
+      POSTGRES_USER: finance_dev
+      POSTGRES_PASSWORD: finance_dev_only
+    ports:
+      # Porta do host configurável (padrão 5432). Use FINANCE_PG_PORT se 5432 já estiver ocupada.
+      - "127.0.0.1:${FINANCE_PG_PORT:-5432}:5432"
+    volumes:
+      - finance-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance_dev -d finance"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  finance-pgdata:

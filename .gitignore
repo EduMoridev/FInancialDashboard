@@ -1,0 +1,35 @@
+# Dependências e builds
+node_modules/
+.next/
+*.tsbuildinfo
+out/
+coverage/
+target/
+*.class
+*.jar
+!.mvn/wrapper/*.jar
+
+# Ambiente e segredos (nunca versionar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.age
+*.keystore
+
+# Dados e exportações reais
+*.csv
+!apps/**/src/test/resources/**/*.csv
+!docs/**/*.csv
+backups/
+exports/
+
+# IDEs e SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log

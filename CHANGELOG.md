@@ -1,0 +1,7 @@
+# Changelog
+
+## [Unreleased]
+
+- Especificação de planejamento v1.0 consolidada em 2026-12-03.
+- Nenhuma release de software criada por este pacote; iniciar F01 e seguir roadmap.
+- F01 (parcial): monorepo `apps/api` (Spring Boot 4.2.1, Java 25, Modulith 2.2.0, Flyway, JPA) e `apps/web` (Next 16.5.3, React 19.3.1, TypeScript strict, Tailwind 4.3.5), PostgreSQL 18 via `docker-compose.yml`, workflows `api-ci` e `web-ci` por caminho.
