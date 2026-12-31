@@ -56,4 +56,8 @@ class UserAccount {
     String getPasswordHash() {
         return passwordHash;
     }
+
+    void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }

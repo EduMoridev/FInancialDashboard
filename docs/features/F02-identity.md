@@ -20,7 +20,7 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 ## Fatia 1 — regras
 
 1. Não existe endpoint de cadastro. A única conta permitida é a de `APP_ALLOWED_EMAIL`.
-2. Na inicialização, se essa conta não existir, ela é criada com a senha de `APP_INITIAL_PASSWORD` (12 a 128 caracteres). Depois disso a variável é ignorada e deve ser removida do ambiente. Sem conta e sem senha válida, a aplicação não inicia. *Proposta implementada; pendente de aprovação do proprietário (ver Pendências).*
+2. `APP_INITIAL_PASSWORD` (12 a 128 caracteres) cria essa conta na primeira inicialização e, se presente nas seguintes, redefine a senha. A redefinição encerra as sessões abertas; se a senha for a mesma, nada muda. O log avisa para remover a variável, porque enquanto existir ela prevalece a cada reinício. Senha fora do tamanho, ou conta inexistente sem senha, impede a inicialização. Aprovado pelo proprietário em 2026-12-31; é o procedimento administrativo de recuperação exigido pelo SECURITY.
 3. Trocar `APP_ALLOWED_EMAIL` impede novos logins da conta anterior.
 4. E-mail é comparado sem diferenciar maiúsculas e sem espaços nas pontas.
 5. Senha com Argon2id: 19 MiB, 2 iterações, paralelismo 1. No máximo dois cálculos simultâneos: 20 threads calculando juntas usariam cerca de 380 MiB e derrubariam o processo no limite de 512 MB. Medido em 2026-12-31: 60 logins simultâneos com heap de 256 MB, sem falta de memória, em 1,4 s.
@@ -66,6 +66,12 @@ Scenario: Credencial recusada sem revelar o motivo
  When envio senha errada, e-mail inexistente ou conta fora da allowlist
  Then recebo a mesma resposta 401 nos três casos
 
+Scenario: Senha esquecida
+ Given a conta existe e há uma sessão aberta
+ When a aplicação inicia com outra senha em APP_INITIAL_PASSWORD
+ Then só a nova senha entra
+ And a sessão anterior recebe 401
+
 Scenario: Força bruta
  Given cinco tentativas erradas da mesma origem
  When envio a senha correta
@@ -85,7 +91,6 @@ Scenario: Mutação sem CSRF
 
 ## Pendências
 
-- **Senha inicial e recuperação:** hoje `APP_INITIAL_PASSWORD` só cria a conta. Até a fatia 4 não há como redefinir uma senha esquecida. Alternativa: a variável também redefinir a senha quando presente, com aviso no log.
 - **Resolver antes do primeiro deploy:** atrás da Vercel, a API tende a ver o mesmo IP para todos os visitantes. Quem souber o e-mail do proprietário poderia mantê-lo bloqueado com cinco erros a cada 15 minutos. Definir como obter a origem real (P-12).
 - Muitos logins simultâneos com e-mails diferentes ocupam as 20 threads à espera do cálculo de senha e atrasam os demais pedidos. Tratar em F31.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.

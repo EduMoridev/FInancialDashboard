@@ -38,6 +38,9 @@ class AuthenticationIT {
     @Autowired
     private PasswordEncoder passwords;
 
+    @Autowired
+    private UserAccountRepository users;
+
     @BeforeEach
     void clearAttempts() {
         jdbc.sql("DELETE FROM login_attempts").update();
@@ -65,6 +68,23 @@ class AuthenticationIT {
         assertThat(me.headers().firstValue("Cache-Control")).hasValueSatisfying(v -> assertThat(v).contains("no-store"));
         assertThat(jdbc.sql("SELECT DISTINCT max_inactive_interval FROM spring_session").query(Integer.class).list())
                 .containsExactly(30 * 60);
+    }
+
+    @Test
+    void initialPasswordResetsTheOwnerAndEndsOpenSessionsOnlyWhenItChanges() throws Exception {
+        String session = cookie(login(OWNER, PASSWORD, ORIGIN, null), SESSION);
+
+        restartWithInitialPassword(PASSWORD);
+        assertThat(me(session).statusCode()).isEqualTo(200);
+
+        try {
+            restartWithInitialPassword("outra-senha-ficticia");
+            assertThat(me(session).statusCode()).isEqualTo(401);
+            assertThat(login(OWNER, PASSWORD, ORIGIN, null).statusCode()).isEqualTo(401);
+            assertThat(login(OWNER, "outra-senha-ficticia", ORIGIN, null).statusCode()).isEqualTo(204);
+        } finally {
+            restartWithInitialPassword(PASSWORD);
+        }
     }
 
     @Test
@@ -140,6 +160,10 @@ class AuthenticationIT {
             }
             assertThat(login(OWNER, PASSWORD, ORIGIN, null).statusCode()).isEqualTo(204);
         }
+    }
+
+    private void restartWithInitialPassword(String password) {
+        new OwnerBootstrap(users, passwords, jdbc, new IdentityProperties(OWNER, password)).run(null);
     }
 
     private HttpResponse<String> login(String email, String password, String origin, String session) throws Exception {

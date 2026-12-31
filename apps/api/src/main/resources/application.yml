@@ -1,6 +1,6 @@
 app:
   allowed-email: ${APP_ALLOWED_EMAIL}
-  # Usada só para criar a conta na primeira inicialização; remover do ambiente depois.
+  # Cria a conta ou redefine a senha enquanto estiver presente; remover do ambiente depois de usar.
   initial-password: ${APP_INITIAL_PASSWORD:}
 
 spring:
