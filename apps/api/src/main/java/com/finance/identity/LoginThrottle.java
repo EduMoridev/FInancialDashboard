@@ -1,11 +1,10 @@
 package com.finance.identity;
 
+import com.finance.shared.ApiException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import org.springframework.web.ErrorResponseException;
 
 /** Cinco tentativas por e-mail e origem a cada 15 minutos, contadas antes de verificar a senha. */
 @Component
@@ -40,12 +39,10 @@ class LoginThrottle {
     record Attempts(int attempts, int retryAfter) {
     }
 
-    static class TooManyAttemptsException extends ErrorResponseException {
+    static class TooManyAttemptsException extends ApiException {
 
         TooManyAttemptsException(int retryAfterSeconds) {
-            super(HttpStatus.TOO_MANY_REQUESTS,
-                    ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas de login."), null);
-            getBody().setProperty("code", "TOO_MANY_ATTEMPTS");
+            super(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Muitas tentativas de login.");
             getHeaders().set(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds));
         }
     }
