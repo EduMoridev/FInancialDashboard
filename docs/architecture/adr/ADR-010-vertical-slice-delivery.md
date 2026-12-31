@@ -1,6 +1,6 @@
 # ADR-010 — Vertical Slice e Git
 
-**Status:** aprovado em planejamento; validação prática pendente quando aplicável.
+**Status:** aprovado em planejamento; "PR squash" substituído pelo [ADR-018](ADR-018-rebase-merge.md).
 
 ## Contexto
 Projeto pessoal, portfólio, custo reduzido e integridade financeira; requisitos no DECISION_REGISTER.

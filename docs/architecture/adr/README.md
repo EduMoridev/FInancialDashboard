@@ -17,3 +17,4 @@
 - [ADR-015 — Lixeira e auditoria](ADR-015-soft-delete-audit.md)
 - [ADR-016 — Caixa e crédito](ADR-016-cash-and-credit-views.md)
 - [ADR-017 — Investimentos patrimoniais](ADR-017-manual-investments.md)
+- [ADR-018 — Rebase and merge](ADR-018-rebase-merge.md)
