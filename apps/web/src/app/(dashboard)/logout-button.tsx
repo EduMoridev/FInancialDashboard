@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { secondaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
 
 export function LogoutButton() {
@@ -10,9 +11,9 @@ export function LogoutButton() {
     setFailed(false);
     try {
       const { response } = await api.POST("/api/v1/auth/logout");
-      // 401: a sessão já tinha expirado. O carregamento completo descarta dados em memória.
+      // 401: a sessão já tinha expirado. Recarregar descarta os dados em memória e leva ao login.
       if (response.ok || response.status === 401) {
-        window.location.assign("/login");
+        location.reload();
         return;
       }
     } catch {
@@ -24,7 +25,7 @@ export function LogoutButton() {
   return (
     <>
       {failed && <span role="alert">Não foi possível sair. Tente novamente.</span>}
-      <button type="button" onClick={logout} className="rounded-md border border-neutral-500 px-3 py-1.5 font-medium">
+      <button type="button" onClick={logout} className={secondaryButtonClass}>
         Sair
       </button>
     </>
