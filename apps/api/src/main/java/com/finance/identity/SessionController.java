@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.Principal;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HexFormat;
@@ -27,11 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth/sessions")
 class SessionController {
 
-    static final String USER_AGENT = "userAgent";
-
-    /** SECURITY.md exige reautenticação recente; um novo login recomeça a contagem. */
-    private static final Duration RECENT_LOGIN = Duration.ofMinutes(10);
-
     private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
     SessionController(FindByIndexNameSessionRepository<? extends Session> sessions) {
@@ -45,7 +39,7 @@ class SessionController {
                 .filter(session -> !session.isExpired() && session.getCreationTime().isAfter(oldest))
                 .sorted(Comparator.comparing((Session session) -> session.getLastAccessedTime()).reversed())
                 .map(session -> new OpenSession(publicId(session.getId()), session.getCreationTime(),
-                        session.getLastAccessedTime(), session.getAttribute(USER_AGENT),
+                        session.getLastAccessedTime(), session.getAttribute(LoginSession.USER_AGENT),
                         session.getId().equals(current.getId())))
                 .toList();
     }
@@ -55,7 +49,7 @@ class SessionController {
     @ApiResponse(responseCode = "204", description = "Sessão encerrada")
     @ApiResponse(responseCode = "404", description = "Sessão inexistente ou de outro usuário")
     void revoke(@PathVariable String id, Principal principal, HttpSession current) {
-        if (Instant.ofEpochMilli(current.getCreationTime()).isBefore(Instant.now().minus(RECENT_LOGIN))) {
+        if (!LoginSession.isRecent(current)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "REAUTHENTICATION_REQUIRED", "Confirme sua senha.");
         }
         String sessionId = sessions.findByPrincipalName(principal.getName()).keySet().stream()
