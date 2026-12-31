@@ -2,10 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api/client";
-
-const inputClass =
-  "rounded-md border border-neutral-500 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900";
+import { inputClass, primaryButtonClass } from "@/components/ui/classes";
+import { login } from "@/lib/api/login";
 
 export function LoginForm() {
   const router = useRouter();
@@ -17,19 +15,13 @@ export function LoginForm() {
     const form = new FormData(event.currentTarget);
     setPending(true);
     setError(undefined);
-    try {
-      const { response } = await api.POST("/api/v1/auth/login", {
-        body: { email: String(form.get("email")), password: String(form.get("password")) },
-      });
-      if (response.ok) {
-        router.replace("/");
-        return;
-      }
-      setError(errorMessage(response));
-    } catch {
-      setError("Sem conexão. Verifique a internet e tente novamente.");
+    const failure = await login(String(form.get("email")), String(form.get("password")));
+    if (failure) {
+      setError(failure);
+      setPending(false);
+    } else {
+      router.replace("/");
     }
-    setPending(false);
   }
 
   // method="post": se o JavaScript ainda não carregou, a senha não vai parar na URL.
@@ -55,24 +47,9 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className={primaryButtonClass}>
         {pending ? "Entrando…" : "Entrar"}
       </button>
     </form>
   );
-}
-
-function errorMessage(response: Response) {
-  if (response.status === 401) {
-    return "E-mail ou senha inválidos.";
-  }
-  if (response.status === 429) {
-    const minutes = Math.ceil(Number(response.headers.get("Retry-After")) / 60);
-    return `Muitas tentativas. Tente novamente em ${minutes} min.`;
-  }
-  return "Servidor indisponível. Ele pode estar iniciando; tente novamente em instantes.";
 }
