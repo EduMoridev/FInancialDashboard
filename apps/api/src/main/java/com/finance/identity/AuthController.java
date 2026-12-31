@@ -40,13 +40,15 @@ class AuthController {
     private final LoginThrottle throttle;
     private final CookieCsrfTokenRepository csrfTokens;
     private final UserAccountRepository users;
+    private final IdleTimeout idleTimeout;
 
     AuthController(AuthenticationManager authenticationManager, LoginThrottle throttle,
-            CookieCsrfTokenRepository csrfTokens, UserAccountRepository users) {
+            CookieCsrfTokenRepository csrfTokens, UserAccountRepository users, IdleTimeout idleTimeout) {
         this.authenticationManager = authenticationManager;
         this.throttle = throttle;
         this.csrfTokens = csrfTokens;
         this.users = users;
+        this.idleTimeout = idleTimeout;
     }
 
     /** O filtro CSRF grava o cookie XSRF-TOKEN; o corpo é vazio. */
@@ -75,6 +77,8 @@ class AuthController {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         securityContexts.saveContext(context, request, response);
+        HttpSession session = request.getSession();
+        session.setMaxInactiveInterval(idleTimeout.minutes(authentication.getName()) * 60);
         csrfTokens.saveToken(csrfTokens.generateToken(request), request, response);
     }
 
