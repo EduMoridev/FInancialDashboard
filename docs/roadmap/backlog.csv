@@ -1,5 +1,5 @@
 ﻿id,milestone,title,scope,dependencies,acceptance,status
-F01,0.1,Foundation,"Monorepo, ambientes, Docker, CI, contrato e layout",—,Estrutura reproduzível; builds e health checks aprovados,Planned
+F01,0.1,Foundation,"Monorepo, ambientes, Docker, CI, contrato e layout",—,Estrutura reproduzível; builds e health checks aprovados,Done
 F02,0.1,Identidade,"E-mail/senha, Google, allowlist, recuperação, sessões e bloqueio por inatividade",F01,Cadastro público bloqueado; sessão revogável; propriedade validada,Planned
 F03,0.2,Money e Ledger,"Money, moedas, plano de contas e partidas dobradas imutáveis","F01,F02",Débito=crédito em BRL; operações atômicas e reversíveis,Planned
 F04,0.2,Contas,"Corrente/poupança/investimento, abertura, saldo, conciliação e arquivo",F03,Saldo derivado; negativos alertados; arquivo somente saldo zero,Planned
