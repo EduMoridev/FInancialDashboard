@@ -27,7 +27,6 @@ class GoogleLoginIT extends HttpIT {
         String provider = "spring.security.oauth2.client.provider.google.";
         registry.add(provider + "token-uri", () -> google.url("/token"));
         registry.add(provider + "jwk-set-uri", () -> google.url("/jwks"));
-        registry.add(provider + "user-info-uri", () -> google.url("/userinfo"));
     }
 
     @BeforeEach
