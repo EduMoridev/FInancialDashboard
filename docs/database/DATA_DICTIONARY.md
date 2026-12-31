@@ -47,6 +47,17 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 
 **Restrições:** hash único; uso único.
 
+## `login_attempts` — identity
+
+| Campo | Tipo / definição |
+|---|---|
+| `email` | text |
+| `origin` | text |
+| `attempts` | int |
+| `window_start` | timestamptz |
+
+**Restrições:** PK(email,origin); limite de login persistido; linhas com mais de 15 minutos são apagadas.
+
 ## `spring_session / spring_session_attributes` — identity
 
 | Campo | Tipo / definição |
