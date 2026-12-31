@@ -11,13 +11,15 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Validar dependências e versões; setup CI por paths, compose PostgreSQL, layout neutro até protótipo.
 
 **Tarefas**
-- [ ] F01-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
-- [ ] F01-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
-- [ ] F01-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
-- [ ] F01-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
-- [ ] F01-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
+- [x] F01-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
+- [x] F01-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
+- [x] F01-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
+- [x] F01-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
+- [x] F01-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
 
 **Aceitação:** Estrutura reproduzível; builds e health checks aprovados. Evidência de teste e DoD obrigatórios.
+
+**Concluída em 2026-12-31** (commit 43e7273). Evidência: [api-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53034182441) e [web-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53034182451) verdes; `/actuator/health` UP contra PostgreSQL 18. Adiados com aprovação do proprietário: contrato OpenAPI (entra na primeira fatia de F02) e layout além da página neutra (P-01).
 
 ## F02 — Identidade
 
@@ -28,7 +30,7 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Bootstrap allowlist, hash Argon2, OAuth state/nonce, CSRF, reset e sessões; testar proxy.
 
 **Tarefas**
-- [ ] F02-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
+- [ ] F02-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F02-identity.md).
 - [ ] F02-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
 - [ ] F02-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
 - [ ] F02-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
