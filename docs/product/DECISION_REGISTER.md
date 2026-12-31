@@ -162,4 +162,4 @@ Gmail pessoal, condicionado à viabilidade técnica; Gmail via HTTPS é alternat
 
 ## Etapa 08 — Processo
 
-Kanban WIP 2; Vertical Slice; DDD/Clean Architecture pragmáticos; TDD seletivo obrigatório para cálculos; BDD Given/When/Then; trunk-based com branches curtas e PR squash; Conventional Commits em inglês; SemVer e Release Please; GitHub Issues/Projects; OpenAPI; CI; ADRs; agentes subordinados à documentação; releases v0.1 a v1.0 conforme ROADMAP.md. Interface/documentação funcional PT-BR, código em inglês.
+Kanban WIP 2; Vertical Slice; DDD/Clean Architecture pragmáticos; TDD seletivo obrigatório para cálculos; BDD Given/When/Then; trunk-based com branches curtas e PR com Rebase and merge (decisão do proprietário em 2026-12-31, ADR-018; substitui squash); Conventional Commits em inglês; SemVer e Release Please; GitHub Issues/Projects; OpenAPI; CI; ADRs; agentes subordinados à documentação; releases v0.1 a v1.0 conforme ROADMAP.md. Interface/documentação funcional PT-BR, código em inglês.

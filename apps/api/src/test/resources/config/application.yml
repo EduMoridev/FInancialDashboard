@@ -1,0 +1,9 @@
+# Dados fictícios. Complementa (não substitui) o application.yml principal.
+app:
+  allowed-email: dono@exemplo.test
+  initial-password: senha-ficticia-de-teste
+springdoc:
+  api-docs:
+    enabled: true
+  writer-with-default-pretty-printer: true
+  writer-with-order-by-keys: true

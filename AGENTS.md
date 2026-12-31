@@ -10,7 +10,7 @@ Projeto de gestão financeira pessoal. Leia README e registro de decisões antes
 4. Sempre verificar ownership, sessão, CSRF e validações backend; não relaxar segurança, não gravar segredos/dados reais. Não alterar migração aplicada; nova Flyway. Não executar deploy, restore, mudanças em produção, contratação ou Git destrutivo sem autorização.
 5. Preserve interface original; se referência indisponível, registrar bloqueio visual e usar componentes neutros somente onde permitido. Não inventar identidade. UI responsiva, loading/empty/error/success/offline/unauthorized; acessibilidade.
 6. TDD para cálculos, testes unitários/integração/E2E aplicáveis, Testcontainers PostgreSQL, fixtures fictícias. Não excluir ou enfraquecer testes para aprovar CI. Não afirmar execução inexistente. Mocks explicitamente rotulados.
-7. Atualizar OpenAPI e tipos TS, docs, ADR se necessário, critérios e backlog. Não instalar dependências redundantes. Limitar mudanças à issue. Conventional Commits, branch curta, PR e squash.
+7. Atualizar OpenAPI e tipos TS, docs, ADR se necessário, critérios e backlog. Não instalar dependências redundantes. Limitar mudanças à issue. Conventional Commits, branch curta, commits pequenos (um por mudança lógica), PR e Rebase and merge.
 8. Ao terminar: listar mudanças/arquivos, regras, migrações/contratos, testes executados e resultados, bloqueios e riscos. Não marcar Done sem evidência e DoD.
 
 ## Referências por tarefa
