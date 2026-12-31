@@ -189,6 +189,8 @@ Scenario: Mutação sem CSRF
 ## Pendências
 
 - **Resolver antes do primeiro deploy:** atrás da Vercel, a API tende a ver o mesmo IP para todos os visitantes. Quem souber o e-mail do proprietário poderia mantê-lo bloqueado com cinco erros a cada 15 minutos. Definir como obter a origem real (P-12).
+- Tratar junto com o item anterior: quem souber o e-mail do proprietário também pode gastar os cinco pedidos de recuperação a cada 15 minutos, e cada pedido invalida o link anterior. O último link enviado continua valendo, e `APP_INITIAL_PASSWORD` é a saída.
+- `user_settings` usa `user_id` como chave, sem `id`, `created_at` e `version` da convenção de DATABASE.md. Confirmar antes de V002 chegar a um banco com dados reais.
 - Muitos logins simultâneos com e-mails diferentes ocupam as 20 threads à espera do cálculo de senha e atrasam os demais pedidos. Tratar em F31.
 - A tela só renova a sessão no servidor quando faz uma requisição. Tratar quando houver formulários longos (F06), para não perder o que foi digitado.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.
