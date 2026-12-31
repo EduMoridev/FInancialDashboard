@@ -54,6 +54,10 @@ management:
       probes:
         enabled: true
 
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "
+
 springdoc:
   default-produces-media-type: application/json
   api-docs:

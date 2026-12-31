@@ -83,6 +83,6 @@ abstract class HttpIT {
     static void assertProblem(HttpResponse<String> response, int status, String code) {
         assertThat(response.statusCode()).isEqualTo(status);
         assertThat(response.headers().firstValue("Content-Type")).hasValue("application/problem+json");
-        assertThat(response.body()).contains("\"code\":\"" + code + "\"");
+        assertThat(response.body()).contains("\"code\":\"" + code + "\"").containsPattern("\"traceId\":\"[0-9a-f]{16}\"");
     }
 }
