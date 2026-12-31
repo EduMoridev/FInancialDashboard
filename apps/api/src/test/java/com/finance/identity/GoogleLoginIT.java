@@ -6,7 +6,10 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
+import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
@@ -145,6 +148,21 @@ class GoogleLoginIT extends HttpIT {
     }
 
     @Test
+    void idTokensNotIssuedByGoogleForThisClientAreRefused() throws Exception {
+        returnFromGoogle(ownerSession());
+
+        google.signingKey = FakeGoogle.newKey();
+        assertLoginFails();
+        google.recover();
+        google.claims = token -> token.audience("outro-cliente");
+        assertLoginFails();
+        google.claims = token -> token.issuer("https://malicioso.exemplo.test");
+        assertLoginFails();
+        google.claims = token -> token.expirationTime(Date.from(Instant.now().minus(Duration.ofMinutes(5))));
+        assertLoginFails();
+    }
+
+    @Test
     void redirectAddressDoesNotFollowTheHostOfTheRequest() throws Exception {
         HttpResponse<String> start = send(request("/oauth2/authorization/google")
                 .header("X-Forwarded-Host", "malicioso.exemplo.test"));
@@ -166,6 +184,12 @@ class GoogleLoginIT extends HttpIT {
 
     private HttpResponse<String> callback(String query, String session) throws Exception {
         return send(request("/login/oauth2/code/google?" + query).header("Cookie", session));
+    }
+
+    private void assertLoginFails() throws Exception {
+        jdbc.sql("DELETE FROM spring_session").update();
+        assertThat(location(returnFromGoogle(null))).isEqualTo(SITE + "/login?google=failed");
+        assertThat(jdbc.sql("SELECT count(principal_name) FROM spring_session").query(Integer.class).single()).isZero();
     }
 
     private void assertNotLinked() {
