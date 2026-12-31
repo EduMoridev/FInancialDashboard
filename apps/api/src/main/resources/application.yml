@@ -1,3 +1,8 @@
+app:
+  allowed-email: ${APP_ALLOWED_EMAIL}
+  # Cria a conta ou redefine a senha enquanto estiver presente; remover do ambiente depois de usar.
+  initial-password: ${APP_INITIAL_PASSWORD:}
+
 spring:
   application:
     name: finance-api
@@ -23,6 +28,16 @@ spring:
 
 server:
   port: ${PORT:8080}
+  forward-headers-strategy: native
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: __Host-session
+        path: /
+        http-only: true
+        secure: true
+        same-site: lax
   tomcat:
     threads:
       max: 20

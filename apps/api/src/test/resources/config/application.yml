@@ -1,0 +1,4 @@
+# Dados fictícios. Complementa (não substitui) o application.yml principal.
+app:
+  allowed-email: dono@exemplo.test
+  initial-password: senha-ficticia-de-teste
