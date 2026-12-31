@@ -23,6 +23,9 @@ import org.springframework.web.client.RestClient;
 /** O Google é simulado pelo MockRestServiceServer: nenhum e-mail é enviado. */
 class GmailEmailProviderTest {
 
+    /** Mais de 76 bytes, para o base64 quebrar em várias linhas como no e-mail de verdade. */
+    private static final String TEXT = "Olá, abra o link em até 15 minutos. ".repeat(5);
+
     private final RestClient.Builder http = RestClient.builder();
     private final MockRestServiceServer google = MockRestServiceServer.bindTo(http).build();
     private final GmailEmailProvider gmail = new GmailEmailProvider(http, "cliente", "segredo", "renovacao",
@@ -46,11 +49,13 @@ class GmailEmailProviderTest {
                             "Subject: =?UTF-8?B?" + Base64.getEncoder().encodeToString("Redefinição".getBytes(
                                     StandardCharsets.UTF_8)) + "?=\r\n");
                     assertThat(new String(Base64.getMimeDecoder().decode(message[1]), StandardCharsets.UTF_8))
-                            .isEqualTo("Olá, abra o link.");
+                            .isEqualTo(TEXT);
+                    // Toda quebra é CRLF: servidores podem recusar outras formas.
+                    assertThat(message[1].replace("\r\n", "")).doesNotContain("\r", "\n");
                 })
                 .andRespond(withSuccess("{\"id\":\"1\"}", MediaType.APPLICATION_JSON));
 
-        gmail.send("dono@exemplo.test", "Redefinição", "Olá, abra o link.");
+        gmail.send("dono@exemplo.test", "Redefinição", TEXT);
 
         google.verify();
     }

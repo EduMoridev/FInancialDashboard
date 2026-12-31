@@ -62,12 +62,13 @@ class GmailEmailProvider implements EmailProvider {
                 Content-Transfer-Encoding: base64
 
                 %s
-                """.formatted(to, base64(subject), base64(text)).replace("\n", "\r\n");
-        return Base64.getUrlEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
+                """.formatted(to, Base64.getEncoder().encodeToString(utf8(subject)),
+                        Base64.getMimeEncoder(76, utf8("\n")).encodeToString(utf8(text))).replace("\n", "\r\n");
+        return Base64.getUrlEncoder().encodeToString(utf8(message));
     }
 
-    private static String base64(String value) {
-        return Base64.getMimeEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8));
+    private static byte[] utf8(String value) {
+        return value.getBytes(StandardCharsets.UTF_8);
     }
 
     private static JdkClientHttpRequestFactory withTimeout() {
