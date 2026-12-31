@@ -55,7 +55,7 @@ class SessionIT extends HttpIT {
     void anotherUsersSessionLooksInexistent() throws Exception {
         String othersId = createSessionOfAnotherUser(sessions);
 
-        assertProblem(revoke(SessionController.publicId(othersId), ownerSession()), 404, "NOT_FOUND");
+        assertProblem(revoke(Sha256.hex(othersId), ownerSession()), 404, "NOT_FOUND");
         assertThat(sessions.findById(othersId)).isNotNull();
     }
 
