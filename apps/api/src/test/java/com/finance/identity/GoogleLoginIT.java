@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
@@ -35,6 +36,33 @@ class GoogleLoginIT extends HttpIT {
         google.subject = "sub-do-dono";
         google.email = "Dono@Exemplo.test";
         google.emailVerified = true;
+        google.recover();
+    }
+
+    @Test
+    void asksGoogleOnlyForTheIdentityOfTheRegisteredClient() throws Exception {
+        HttpResponse<String> start = startLogin(null);
+
+        assertThat(location(start)).startsWith("https://accounts.google.com/o/oauth2/v2/auth?");
+        assertThat(parameter(start, "response_type")).isEqualTo("code");
+        assertThat(parameter(start, "client_id")).isEqualTo(FakeGoogle.CLIENT_ID);
+        assertThat(parameter(start, "scope")).isEqualTo("openid email");
+        assertThat(parameter(start, "code_challenge_method")).isEqualTo("S256");
+        assertThat(parameter(start, "nonce")).isNotBlank();
+    }
+
+    @Test
+    void exchangesTheReceivedCodeWithTheClientSecret() throws Exception {
+        HttpResponse<String> start = startLogin(null);
+        callback("code=codigo-recebido&state=" + state(start), cookie(start, SESSION));
+
+        var sent = UriComponentsBuilder.newInstance().query(google.tokenRequest).build().getQueryParams().toSingleValueMap();
+        assertThat(sent).containsEntry("grant_type", "authorization_code").containsEntry("code", "codigo-recebido")
+                .containsKey("code_verifier");
+        assertThat(URLDecoder.decode(sent.get("redirect_uri"), StandardCharsets.UTF_8))
+                .isEqualTo(SITE + "/login/oauth2/code/google");
+        assertThat(google.tokenAuthorization).isEqualTo("Basic " + Base64.getEncoder()
+                .encodeToString((FakeGoogle.CLIENT_ID + ":segredo-ficticio").getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
