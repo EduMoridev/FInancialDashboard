@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Proxy same-origin: o navegador nunca fala direto com a API (SECURITY.md).
   async rewrites() {
-    return [{ source: "/api/v1/:path*", destination: `${backendUrl}/api/v1/:path*` }];
+    return ["/api/v1/:path*", "/oauth2/authorization/:path*", "/login/oauth2/code/:path*"].map((source) => ({
+      source,
+      destination: `${backendUrl}${source}`,
+    }));
   },
   async headers() {
     return [

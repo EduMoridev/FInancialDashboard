@@ -1,0 +1,15 @@
+# Ativado com SPRING_PROFILES_ACTIVE=google. Sem o perfil, o login com Google não existe.
+app:
+  public-url: ${APP_PUBLIC_URL}
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            # Endereço fixo do frontend: não pode depender do cabeçalho Host.
+            redirect-uri: ${APP_PUBLIC_URL}/login/oauth2/code/google
+            scope: openid,email

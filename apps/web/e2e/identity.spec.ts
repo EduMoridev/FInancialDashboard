@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { login, owner, sql } from "./fixtures";
 
 test.beforeEach(() => {
-  sql("DELETE FROM spring_session; DELETE FROM login_attempts; DELETE FROM user_settings");
+  sql("DELETE FROM spring_session; DELETE FROM login_attempts; DELETE FROM user_settings; DELETE FROM auth_identities");
 });
 
 const home = (page: Page) => page.getByRole("heading", { name: "Início" });
@@ -75,6 +75,24 @@ test("tira a página da tela quando o tempo sem uso termina", async ({ page }) =
   await page.clock.fastForward("06:00");
 
   await expect(page).toHaveURL("/login");
+});
+
+test("só entra com o Google depois de vincular a conta", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Entrar com Google" }).click();
+  await expect(page.getByText("Não foi possível entrar com o Google.")).toBeVisible();
+
+  await login(page);
+  await expect(home(page)).toBeVisible();
+  await page.goto("/settings");
+  await page.getByLabel("Sua senha").fill(owner.password);
+  await page.getByRole("button", { name: "Vincular conta Google" }).click();
+  await expect(page.getByText("Conta vinculada: você pode entrar com o Google.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.getByRole("link", { name: "Entrar com Google" }).click();
+  await expect(home(page)).toBeVisible();
 });
 
 test("login e configurações são acessíveis e cabem em 360 px", async ({ page }) => {

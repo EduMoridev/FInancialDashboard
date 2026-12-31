@@ -140,6 +140,12 @@ class AuthenticationIT extends HttpIT {
         new OwnerBootstrap(users, passwords, jdbc, new IdentityProperties(OWNER, password)).run(null);
     }
 
+    @Test
+    void googleLoginDoesNotExistWithoutItsProfile() throws Exception {
+        assertThat(send(request("/api/v1/auth/google")).body()).isEqualTo("{\"enabled\":false,\"linked\":false}");
+        assertProblem(send(request("/oauth2/authorization/google")), 401, "UNAUTHENTICATED");
+    }
+
     private static String withoutTraceId(HttpResponse<String> response) {
         return response.body().replaceAll("[0-9a-f]{16}", "");
     }

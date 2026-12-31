@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
@@ -22,7 +24,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
+import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -35,12 +40,18 @@ class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, CookieCsrfTokenRepository csrfTokens,
-            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors, ObjectProvider<GoogleLogin> googleLogin) {
+        googleLogin.ifAvailable(google -> http.oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
+                .withObjectPostProcessor(leavingTheSessionToGoogleLogin())
+                .successHandler(google)
+                .failureHandler(google)));
         return http
                 .addFilterBefore(endOldSessions(), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/actuator/health/**", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
+                        .requestMatchers("/actuator/health/**", "/api/v1/auth/csrf", "/api/v1/auth/login",
+                                "/api/v1/auth/google").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
                 .requestCache(RequestCacheConfigurer::disable)
@@ -52,6 +63,22 @@ class SecurityConfiguration {
                         .accessDeniedHandler((request, response, ex) ->
                                 errors.resolveException(request, response, null, ex)))
                 .build();
+    }
+
+    /**
+     * O GoogleLogin decide se abre sessão, em nome do usuário do sistema. O filtro não pode gravar a identidade do Google
+     * nem trocar o id da sessão: com a troca pendente, o `invalidate` do LoginSession não apaga a sessão antiga, que
+     * seria reaproveitada. O ajuste é no filtro porque o Spring Security 7.2 sobrescreve o que o `oauth2Login` define.
+     */
+    private static ObjectPostProcessor<OAuth2LoginAuthenticationFilter> leavingTheSessionToGoogleLogin() {
+        return new ObjectPostProcessor<>() {
+            @Override
+            public <O extends OAuth2LoginAuthenticationFilter> O postProcess(O filter) {
+                filter.setSecurityContextRepository(new NullSecurityContextRepository());
+                filter.setSessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy());
+                return filter;
+            }
+        };
     }
 
     /** O Spring Session só expira por inatividade; o login sempre cria uma sessão, então a idade conta desde ele. */
@@ -87,7 +114,6 @@ class SecurityConfiguration {
         return new ProviderManager(provider);
     }
 
-    /** O nome do principal é o id do usuário, usado para validar propriedade em todos os módulos. */
     private static UserDetails findAllowedUser(String email, UserAccountRepository users, IdentityProperties properties) {
         return users.findByEmail(email)
                 .filter(user -> user.getEmail().equals(properties.allowedEmail()))

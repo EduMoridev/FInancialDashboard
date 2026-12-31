@@ -11,8 +11,8 @@ Como proprietário, quero entrar com e-mail e senha ou Google em um sistema sem 
 | Fatia | Entrega | Depende de |
 |---|---|---|
 | 1. Login (entregue) | conta do proprietário, login e logout por e-mail/senha, sessão JDBC, CSRF, limite de tentativas, contrato OpenAPI, proxy e tela neutra | — |
-| **2. Sessões** | listar e revogar sessões, máximo absoluto de 24h, inatividade configurável, `traceId` nos erros, E2E Playwright | 1 |
-| 3. Google | OIDC com state/nonce, vínculo seguro (`auth_identities`) | 1 e credenciais OAuth criadas pelo proprietário |
+| 2. Sessões (entregue) | listar e revogar sessões, máximo absoluto de 24h, inatividade configurável, `traceId` nos erros, E2E Playwright | 1 |
+| **3. Google** | OIDC com state/nonce, vínculo seguro (`auth_identities`) | 1 e credenciais OAuth criadas pelo proprietário |
 | 4. Recuperação | token de uso único em 15 min (`password_reset_tokens`), envio de e-mail | 1 e P-11 (viabilidade do Gmail) |
 
 F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
@@ -42,6 +42,22 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 
 **Suposições a confirmar pelo proprietário:** os 10 minutos da regra 2 e os limites de 5 e 240 minutos da regra 5. Os documentos pedem "reautenticação recente" e inatividade "configurável", sem valores.
 
+## Fatia 3 — regras
+
+1. O login com Google só existe com o perfil `google` ativo e as três variáveis abaixo. Sem ele, a tela não mostra o botão.
+2. Nenhuma conta Google entra sem vínculo prévio, nem com o e-mail do proprietário: o SECURITY exige prova de identidade para vincular.
+3. O vínculo é feito em Configurações, depois de confirmar a senha. A API só aceita com login há no máximo 10 minutos, e-mail verificado pelo Google e igual a `APP_ALLOWED_EMAIL`.
+4. A conta é reconhecida pelo `sub`, que não muda se o e-mail mudar. Há uma conta Google por usuário; vincular de novo troca a anterior.
+5. State, nonce, assinatura e emissor são validados pelo Spring Security. O endereço de retorno é fixo e não depende do cabeçalho Host.
+6. O login com Google cria uma sessão igual à do login com senha, em nome do id do usuário. Tokens e dados do Google não são gravados na sessão.
+7. Toda recusa volta para a tela com a mesma mensagem; o motivo fica só no log.
+
+### Ativar
+
+1. No [Google Cloud Console](https://console.cloud.google.com/apis/credentials), criar um ID do cliente OAuth do tipo aplicativo da Web, com o URI de redirecionamento `<endereço do frontend>/login/oauth2/code/google` (local: `http://localhost:3000/login/oauth2/code/google`).
+2. Definir `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `APP_PUBLIC_URL` no ambiente da API.
+3. Incluir `google` em `SPRING_PROFILES_ACTIVE` (local: `local,google`).
+
 ## API
 
 | Método e caminho | Sucesso | Erros |
@@ -52,6 +68,9 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 | GET /api/v1/auth/me | 200 `{id, email}` | 401 `UNAUTHENTICATED` |
 | GET /api/v1/auth/sessions | 200, da mais recente para a mais antiga | 401 |
 | DELETE /api/v1/auth/sessions/{id} | 204 | 401, 403 `REAUTHENTICATION_REQUIRED`, 404 |
+| GET /api/v1/auth/google | 200 `{enabled, linked}`, público | — |
+| GET /oauth2/authorization/google | 302 para o Google | 401 sem o perfil `google` |
+| GET /login/oauth2/code/google | 302 para `/` ou `/settings?google=linked` | 302 com `?google=failed` |
 | GET /api/v1/settings | 200 `{idleMinutes}` | 401 |
 | PATCH /api/v1/settings | 200 `{idleMinutes}` | 400, 401, 403 |
 
@@ -62,6 +81,7 @@ Mutações enviam o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. E
 - `users`: id, email único normalizado, password_hash, created_at, updated_at, version. `name`, `status` e `email_verified_at` do dicionário entram com a fatia que os usar.
 - `login_attempts`: chave (e-mail e origem), contagem e início da janela. Não estava no dicionário; atende a "persistir limites críticos" do SECURITY. Linhas vencidas são apagadas na próxima tentativa.
 - `user_settings`: por ora só `idle_minutes`. Os demais campos do dicionário entram com a feature que os usar.
+- `auth_identities`: conta Google vinculada (`sub` e e-mail verificado).
 - `spring_session` e `spring_session_attributes`: schema oficial.
 
 ## Cenários
@@ -114,6 +134,15 @@ Scenario: Inatividade
  When passo 5 minutos sem usar nenhuma aba
  Then a tela volta para o login
 
+Scenario: Conta Google sem vínculo
+ When entro com o Google usando o e-mail do proprietário
+ Then volto ao login sem sessão
+
+Scenario: Vincular e entrar
+ Given confirmei a senha há menos de 10 minutos
+ When vinculo a conta Google do meu e-mail
+ Then o próximo login com ela abre uma sessão nova
+
 Scenario: Mutação sem CSRF
  When envio o login sem o token
  Then recebo 403
@@ -125,4 +154,6 @@ Scenario: Mutação sem CSRF
 - Muitos logins simultâneos com e-mails diferentes ocupam as 20 threads à espera do cálculo de senha e atrasam os demais pedidos. Tratar em F31.
 - A tela só renova a sessão no servidor quando faz uma requisição. Tratar quando houver formulários longos (F06), para não perder o que foi digitado.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.
+- **Falta validar com o Google real**, com credenciais criadas pelo proprietário. Os testes usam um provedor falso que assina os tokens.
+- Não há botão para desvincular; por ora só é possível trocar a conta.
 - Identidade visual (P-01): a tela de login é neutra.
