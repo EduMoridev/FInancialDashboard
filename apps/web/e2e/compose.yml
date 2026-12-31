@@ -1,0 +1,19 @@
+# Banco descartável dos testes E2E, separado do banco de desenvolvimento. Os dados ficam em memória.
+name: finance-e2e
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: finance
+      POSTGRES_USER: finance_dev
+      POSTGRES_PASSWORD: finance_dev_only
+    ports:
+      - "127.0.0.1:5434:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      # Pelo TCP: durante a criação do banco, o servidor temporário só responde no socket local.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U finance_dev -d finance"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
