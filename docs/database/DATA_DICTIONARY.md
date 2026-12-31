@@ -25,7 +25,7 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 | `idle_minutes` | int |
 | `home_route` | varchar(100) |
 
-**Restrições:** UNIQUE(user_id); BRL padrão; timezone America/Sao_Paulo.
+**Restrições:** PK(user_id); idle_minutes entre 5 e 240; BRL padrão; timezone America/Sao_Paulo. Implementado: `idle_minutes`; os demais entram com a feature que os usar.
 
 ## `auth_identities` — identity
 
