@@ -146,6 +146,13 @@ class AuthenticationIT extends HttpIT {
         assertProblem(send(request("/oauth2/authorization/google")), 401, "UNAUTHENTICATED");
     }
 
+    @Test
+    void passwordRecoveryIsOffWithoutAnEmailProvider() throws Exception {
+        assertThat(send(request("/api/v1/auth/forgot-password")).body()).isEqualTo("{\"enabled\":false}");
+        assertProblem(send(withCsrf(request("/api/v1/auth/forgot-password").header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString("{\"email\":\"" + OWNER + "\"}")), null)), 404, "NOT_FOUND");
+    }
+
     private static String withoutTraceId(HttpResponse<String> response) {
         return response.body().replaceAll("[0-9a-f]{16}", "");
     }
