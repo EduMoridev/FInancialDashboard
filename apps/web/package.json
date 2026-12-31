@@ -13,10 +13,12 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:types": "openapi-typescript ../../contracts/openapi/finance-api.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
     "next": "16.5.3",
+    "openapi-fetch": "0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -31,6 +33,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "jsdom": "31.3.0",
+    "openapi-typescript": "7.13.0",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
