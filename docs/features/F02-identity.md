@@ -20,15 +20,21 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 ## Fatia 1 — regras
 
 1. Não existe endpoint de cadastro. A única conta permitida é a de `APP_ALLOWED_EMAIL`.
-2. Na inicialização, se essa conta não existir, ela é criada com a senha de `APP_INITIAL_PASSWORD` (12 a 128 caracteres). Depois disso a variável é ignorada e deve ser removida do ambiente. Sem conta e sem senha válida, a aplicação não inicia.
+2. Na inicialização, se essa conta não existir, ela é criada com a senha de `APP_INITIAL_PASSWORD` (12 a 128 caracteres). Depois disso a variável é ignorada e deve ser removida do ambiente. Sem conta e sem senha válida, a aplicação não inicia. *Proposta implementada; pendente de aprovação do proprietário (ver Pendências).*
 3. Trocar `APP_ALLOWED_EMAIL` impede novos logins da conta anterior.
 4. E-mail é comparado sem diferenciar maiúsculas e sem espaços nas pontas.
-5. Senha com Argon2id: 19 MiB, 2 iterações, paralelismo 1. No máximo dois cálculos simultâneos: 20 threads calculando juntas usariam cerca de 380 MiB e derrubariam o processo no limite de 512 MB.
+5. Senha com Argon2id: 19 MiB, 2 iterações, paralelismo 1. No máximo dois cálculos simultâneos: 20 threads calculando juntas usariam cerca de 380 MiB e derrubariam o processo no limite de 512 MB. Medido em 2026-12-31: 60 logins simultâneos com heap de 256 MB, sem falta de memória, em 1,4 s.
 6. Senha errada, e-mail inexistente e conta fora da allowlist produzem a mesma resposta.
 7. Cinco tentativas por e-mail e origem a cada 15 minutos, persistidas; a sexta recebe 429 antes de calcular a senha. Um login correto zera a contagem. A janela conta da primeira tentativa, então insistir não prolonga o bloqueio.
 8. O login descarta qualquer sessão anterior do navegador e cria outra, com novo token CSRF. O logout invalida a sessão no servidor.
 9. A sessão expira após 30 minutos sem uso.
 10. Cookie `__Host-session`: HttpOnly, Secure, SameSite=Lax, Path=/. O perfil `local` usa `session` sem Secure, só para HTTP em localhost.
+
+## Fatia 2 — requisitos já definidos
+
+- A lista de sessões devolve identificadores derivados, nunca o id real, que dá acesso à sessão.
+- Revogar sessão de outro usuário responde 404. O teste com dois usuários fictícios é a evidência de "propriedade validada".
+- O máximo de 24h conta a partir do login e exige verificação própria: o Spring Session só expira por inatividade.
 
 ## API
 
@@ -79,6 +85,8 @@ Scenario: Mutação sem CSRF
 
 ## Pendências
 
-- A origem usada no limite é o IP visto pela API. Atrás de Vercel e Render ele pode ser compartilhado; medir no deploy real (P-12).
+- **Senha inicial e recuperação:** hoje `APP_INITIAL_PASSWORD` só cria a conta. Até a fatia 4 não há como redefinir uma senha esquecida. Alternativa: a variável também redefinir a senha quando presente, com aviso no log.
+- **Resolver antes do primeiro deploy:** atrás da Vercel, a API tende a ver o mesmo IP para todos os visitantes. Quem souber o e-mail do proprietário poderia mantê-lo bloqueado com cinco erros a cada 15 minutos. Definir como obter a origem real (P-12).
+- Muitos logins simultâneos com e-mails diferentes ocupam as 20 threads à espera do cálculo de senha e atrasam os demais pedidos. Tratar em F31.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.
 - Identidade visual (P-01): a tela de login é neutra.
