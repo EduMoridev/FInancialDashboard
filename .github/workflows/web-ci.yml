@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
+      - "contracts/**"
       - ".github/workflows/web-ci.yml"
   push:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "contracts/**"
       - ".github/workflows/web-ci.yml"
 
 permissions:
@@ -35,6 +37,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Tipos iguais aos do contrato
+        run: pnpm api:types && git diff --exit-code -- src/lib/api
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

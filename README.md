@@ -20,7 +20,7 @@ Sistema privado de gestão financeira pessoal, web e PWA online, com Next.js e J
 
 ## Ambiente pretendido
 
-Java 25 Temurin, Maven Wrapper, Node 24 LTS, pnpm, Docker, PostgreSQL 18. Iniciar PostgreSQL com `docker compose up -d postgres`, backend com `./mvnw spring-boot:run` em `apps/api` e frontend com `pnpm install` e `pnpm dev` em `apps/web` (Windows: `mvnw.cmd`). Se a porta 5432 estiver ocupada, definir `FINANCE_PG_PORT` para o compose e a mesma porta em `SPRING_DATASOURCE_URL` para o backend.
+Java 25 Temurin, Maven Wrapper, Node 24 LTS, pnpm, Docker, PostgreSQL 18. Iniciar PostgreSQL com `docker compose up -d postgres`, backend com `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` em `apps/api` e frontend com `pnpm install` e `pnpm dev` em `apps/web` (Windows: `mvnw.cmd`). Se a porta 5432 estiver ocupada, definir `FINANCE_PG_PORT` para o compose e a mesma porta em `SPRING_DATASOURCE_URL` para o backend. O perfil `local` cria uma conta fictícia (`apps/api/src/main/resources/application-local.yml`); fora dele, `APP_ALLOWED_EMAIL` e, na primeira inicialização, `APP_INITIAL_PASSWORD` são obrigatórias.
 
 ## Estrutura de destino
 

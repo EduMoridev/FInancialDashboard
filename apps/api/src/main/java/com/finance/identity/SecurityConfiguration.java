@@ -1,0 +1,77 @@
+package com.finance.identity;
+
+import jakarta.servlet.DispatcherType;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
+import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+
+@Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(IdentityProperties.class)
+class SecurityConfiguration {
+
+    @Bean
+    SecurityFilterChain api(HttpSecurity http, CookieCsrfTokenRepository csrfTokens,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
+        return http
+                .authorizeHttpRequests(requests -> requests
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/actuator/health/**", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
+                        .anyRequest().authenticated())
+                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
+                .requestCache(RequestCacheConfigurer::disable)
+                .logout(LogoutConfigurer::disable)
+                // Encaminha ao ApiExceptionHandler para responder Problem Details também nos filtros.
+                .exceptionHandling(handling -> handling
+                        .authenticationEntryPoint((request, response, ex) ->
+                                errors.resolveException(request, response, null, ex))
+                        .accessDeniedHandler((request, response, ex) ->
+                                errors.resolveException(request, response, null, ex)))
+                .build();
+    }
+
+    @Bean
+    CookieCsrfTokenRepository csrfTokens(@Value("${server.servlet.session.cookie.secure}") boolean secure) {
+        CookieCsrfTokenRepository tokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        tokens.setCookieCustomizer(cookie -> cookie.secure(secure).sameSite("Lax"));
+        return tokens;
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new Argon2PasswordEncoder(16, 32, 1, 19 * 1024, 2);
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(UserAccountRepository users, PasswordEncoder passwords,
+            IdentityProperties properties) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(
+                email -> findAllowedUser(email, users, properties));
+        provider.setPasswordEncoder(passwords);
+        return new ProviderManager(provider);
+    }
+
+    /** O nome do principal é o id do usuário, usado para validar propriedade em todos os módulos. */
+    private static UserDetails findAllowedUser(String email, UserAccountRepository users, IdentityProperties properties) {
+        return users.findByEmail(email)
+                .filter(user -> user.getEmail().equals(properties.allowedEmail()))
+                .map(user -> new User(user.getId().toString(), user.getPasswordHash(), List.of()))
+                .orElseThrow(() -> new UsernameNotFoundException("Conta não autorizada"));
+    }
+}
