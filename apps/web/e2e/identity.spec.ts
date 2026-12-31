@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { login, owner, sql } from "./fixtures";
+import { lastEmail, login, owner, sql } from "./fixtures";
 
 test.beforeEach(() => {
   sql("DELETE FROM spring_session; DELETE FROM login_attempts; DELETE FROM user_settings; DELETE FROM auth_identities");
@@ -95,18 +95,47 @@ test("só entra com o Google depois de vincular a conta", async ({ page }) => {
   await expect(home(page)).toBeVisible();
 });
 
-test("login e configurações são acessíveis e cabem em 360 px", async ({ page }) => {
+test("as telas são acessíveis e cabem em 360 px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const check = async () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   };
 
-  await page.goto("/login");
-  await check();
+  for (const path of ["/login", "/forgot-password", "/reset-password"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await check();
+  }
   await login(page);
   await expect(home(page)).toBeVisible();
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible();
   await check();
+});
+
+// Por último: troca a senha, que só volta à original quando a API reinicia.
+test("recupera a senha pelo link do e-mail", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Esqueci minha senha" }).click();
+  await page.getByLabel("E-mail").fill(owner.email);
+  await page.getByRole("button", { name: "Enviar link" }).click();
+  await expect(page.getByRole("status")).toContainText("você receberá um link");
+
+  await expect.poll(lastEmail).toContain("/reset-password#");
+  const link = (await lastEmail()).match(/http\S+/)![0];
+  await page.goto(link);
+  await page.getByLabel("Nova senha").fill("senha-trocada-e2e");
+  await page.getByRole("button", { name: "Salvar senha" }).click();
+  await expect(page.getByText("Senha alterada.")).toBeVisible();
+
+  await login(page);
+  await expect(page.getByText("E-mail ou senha inválidos.")).toBeVisible();
+  await login(page, "senha-trocada-e2e");
+  await expect(home(page)).toBeVisible();
+
+  await page.goto(link);
+  await page.getByLabel("Nova senha").fill("senha-de-replay-e2e");
+  await page.getByRole("button", { name: "Salvar senha" }).click();
+  await expect(page.getByText("Este link não vale mais")).toBeVisible();
 });

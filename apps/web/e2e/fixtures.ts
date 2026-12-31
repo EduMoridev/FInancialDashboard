@@ -4,6 +4,13 @@ import type { Page } from "@playwright/test";
 // Conta fictícia, criada pela API no banco descartável.
 export const owner = { email: "dono@exemplo.test", password: "senha-ficticia-e2e" };
 
+// Outro site (127.0.0.1, não localhost), para o retorno do login passar pelas regras de cookie entre sites.
+export const fakeGoogle = "http://127.0.0.1:9100";
+
+export async function lastEmail(): Promise<string> {
+  return (await (await fetch(`${fakeGoogle}/last-email`)).json()).text;
+}
+
 export function sql(statement: string) {
   execFileSync("docker", [
     ...["compose", "-f", "e2e/compose.yml", "exec", "-T", "postgres"],

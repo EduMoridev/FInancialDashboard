@@ -4,13 +4,9 @@ import com.finance.shared.ApiException;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.session.FindByIndexNameSessionRepository;
@@ -38,7 +34,7 @@ class SessionController {
         return sessions.findByPrincipalName(principal.getName()).values().stream()
                 .filter(session -> !session.isExpired() && session.getCreationTime().isAfter(oldest))
                 .sorted(Comparator.comparing((Session session) -> session.getLastAccessedTime()).reversed())
-                .map(session -> new OpenSession(publicId(session.getId()), session.getCreationTime(),
+                .map(session -> new OpenSession(Sha256.hex(session.getId()), session.getCreationTime(),
                         session.getLastAccessedTime(), session.getAttribute(LoginSession.USER_AGENT),
                         session.getId().equals(current.getId())))
                 .toList();
@@ -53,22 +49,13 @@ class SessionController {
             throw new ApiException(HttpStatus.FORBIDDEN, "REAUTHENTICATION_REQUIRED", "Confirme sua senha.");
         }
         String sessionId = sessions.findByPrincipalName(principal.getName()).keySet().stream()
-                .filter(candidate -> publicId(candidate).equals(id))
+                .filter(candidate -> Sha256.hex(candidate).equals(id))
                 .findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Sessão não encontrada."));
         sessions.deleteById(sessionId);
     }
 
-    /** O id real dá acesso à sessão, então só o seu hash sai da API. */
-    static String publicId(String sessionId) {
-        try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(sessionId.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(hash);
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException(ex);
-        }
-    }
-
+    /** `id` é o hash do id real, que dá acesso à sessão e por isso nunca sai da API. */
     record OpenSession(@NotNull String id, @NotNull Instant createdAt, @NotNull Instant lastAccessedAt,
             String userAgent, @NotNull boolean current) {
     }

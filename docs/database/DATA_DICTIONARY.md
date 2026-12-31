@@ -43,9 +43,8 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 |---|---|
 | `token_hash` | varchar(255) |
 | `expires_at` | timestamptz |
-| `used_at` | timestamptz? |
 
-**Restrições:** hash único; uso único.
+**Restrições:** PK(user_id), um por usuário; hash único; uso único garantido por exclusão ao usar, sem `used_at`.
 
 ## `login_attempts` — identity
 

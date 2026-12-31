@@ -51,7 +51,8 @@ class SecurityConfiguration {
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health/**", "/api/v1/auth/csrf", "/api/v1/auth/login",
-                                "/api/v1/auth/google").permitAll()
+                                "/api/v1/auth/google", "/api/v1/auth/forgot-password",
+                                "/api/v1/auth/reset-password").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
                 .requestCache(RequestCacheConfigurer::disable)

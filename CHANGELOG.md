@@ -4,6 +4,7 @@
 
 - Especificação de planejamento v1.0 consolidada em 2026-12-03.
 - Nenhuma release de software criada por este pacote; iniciar F01 e seguir roadmap.
+- F02, fatia 4: recuperação de senha por link de uso único enviado pela API do Gmail (perfil `gmail`); em desenvolvimento, o e-mail aparece no log.
 - F02, fatia 3: login com Google por vínculo feito em Configurações, desligado até existirem credenciais (perfil `google`).
 - F02, fatia 2: lista e encerramento de sessões, limite de 24 horas, tempo de inatividade configurável, `traceId` nos erros e testes E2E com Playwright no workflow `e2e`.
 - F02, fatia 1: conta única por allowlist, login e logout por e-mail e senha com sessão no PostgreSQL, CSRF, limite de tentativas, contrato OpenAPI com tipos gerados, proxy same-origin e tela de login neutra.

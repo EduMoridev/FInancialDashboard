@@ -1,0 +1,9 @@
+# Ativado com SPRING_PROFILES_ACTIVE=gmail. Usa o mesmo cliente OAuth do login com Google.
+app:
+  public-url: ${APP_PUBLIC_URL}
+  gmail:
+    client-id: ${GOOGLE_CLIENT_ID}
+    client-secret: ${GOOGLE_CLIENT_SECRET}
+    refresh-token: ${GMAIL_REFRESH_TOKEN}
+    token-uri: https://oauth2.googleapis.com/token
+    send-uri: https://gmail.googleapis.com/gmail/v1/users/me/messages/send
