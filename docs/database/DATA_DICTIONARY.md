@@ -35,7 +35,7 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 | `subject` | varchar(255) |
 | `verified_email` | varchar(255)? |
 
-**Restrições:** UNIQUE(provider,subject); vinculação segura.
+**Restrições:** UNIQUE(provider,subject); UNIQUE(user_id,provider); vinculação segura; `verified_email` obrigatório no Google.
 
 ## `password_reset_tokens` — identity
 
