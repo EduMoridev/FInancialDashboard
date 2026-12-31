@@ -41,4 +41,22 @@ describe("IdleLock", () => {
 
     expect(reload).toHaveBeenCalledOnce();
   });
+
+  it("considera o uso feito em outra aba", () => {
+    vi.advanceTimersByTime(4 * minute);
+    localStorage.setItem("last-activity", String(Date.now()));
+    vi.advanceTimersByTime(4 * minute);
+    expect(reload).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(2 * minute);
+    expect(reload).toHaveBeenCalled();
+  });
+
+  it("não reabre a tela se a sessão terminou enquanto outra aba estava parada", () => {
+    localStorage.setItem("last-activity", String(Date.now() - 6 * minute));
+    fireEvent.pointerMove(window);
+
+    expect(reload).toHaveBeenCalledOnce();
+    expect(Number(localStorage.getItem("last-activity"))).toBe(Date.now() - 6 * minute);
+  });
 });
