@@ -1,5 +1,6 @@
 # Somente desenvolvimento em http://localhost. Valores fictícios.
 app:
+  public-url: ${APP_PUBLIC_URL:http://localhost:3000}
   allowed-email: ${APP_ALLOWED_EMAIL:dono@exemplo.test}
   initial-password: ${APP_INITIAL_PASSWORD:senha-local-ficticia}
 
