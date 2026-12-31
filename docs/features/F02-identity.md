@@ -13,7 +13,7 @@ Como proprietário, quero entrar com e-mail e senha ou Google em um sistema sem 
 | 1. Login (entregue) | conta do proprietário, login e logout por e-mail/senha, sessão JDBC, CSRF, limite de tentativas, contrato OpenAPI, proxy e tela neutra | — |
 | 2. Sessões (entregue) | listar e revogar sessões, máximo absoluto de 24h, inatividade configurável, `traceId` nos erros, E2E Playwright | 1 |
 | 3. Google (entregue; falta validar com credenciais reais) | OIDC com state/nonce, vínculo seguro (`auth_identities`) | 1 e credenciais OAuth criadas pelo proprietário |
-| **4. Recuperação** | token de uso único em 15 min (`password_reset_tokens`), envio de e-mail | 1 e P-11 (viabilidade do Gmail) |
+| 4. Recuperação (entregue; falta validar com credenciais reais) | token de uso único em 15 min (`password_reset_tokens`), envio de e-mail | 1 e P-11 (viabilidade do Gmail) |
 
 F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 
@@ -48,9 +48,10 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 2. Nenhuma conta Google entra sem vínculo prévio, nem com o e-mail do proprietário: o SECURITY exige prova de identidade para vincular.
 3. O vínculo é feito em Configurações, depois de confirmar a senha. A API só aceita com login há no máximo 10 minutos, e-mail verificado pelo Google e igual a `APP_ALLOWED_EMAIL`.
 4. A conta é reconhecida pelo `sub`, que não muda se o e-mail mudar. Há uma conta Google por usuário; vincular de novo troca a anterior.
-5. State, nonce, assinatura e emissor são validados pelo Spring Security. O endereço de retorno é fixo e não depende do cabeçalho Host.
+5. State, nonce, assinatura, emissor, destinatário e validade são verificados pelo Spring Security. O e-mail vem do `id_token` assinado, sem outra chamada ao Google. O endereço de retorno é fixo e não depende do cabeçalho Host.
 6. O login com Google cria uma sessão igual à do login com senha, em nome do id do usuário. Tokens e dados do Google não são gravados na sessão.
 7. Toda recusa volta para a tela com a mesma mensagem; o motivo fica só no log.
+8. Cada chamada ao Google espera no máximo 15 segundos. Sem esse limite, 20 logins presos ocupariam todas as threads da API.
 
 ### Ativar
 
@@ -170,6 +171,12 @@ Scenario: Vincular e entrar
  When vinculo a conta Google do meu e-mail
  Then o próximo login com ela abre uma sessão nova
 
+Scenario: Google fora do ar
+ Given a conta Google está vinculada
+ When o Google recusa a troca do código, falha ou não responde em 15 segundos
+ Then volto à tela com a mensagem de falha
+ And nenhuma sessão é aberta e a que estava aberta continua
+
 Scenario: Recuperar a senha
  Given pedi o link e o recebi por e-mail
  When defino uma nova senha em até 15 minutos
@@ -194,7 +201,7 @@ Scenario: Mutação sem CSRF
 - Muitos logins simultâneos com e-mails diferentes ocupam as 20 threads à espera do cálculo de senha e atrasam os demais pedidos. Tratar em F31.
 - A tela só renova a sessão no servidor quando faz uma requisição. Tratar quando houver formulários longos (F06), para não perder o que foi digitado.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.
-- **Falta validar com o Google real**, com credenciais criadas pelo proprietário. Os testes usam um provedor falso que assina os tokens.
+- **Falta validar com o Google real**, com credenciais criadas pelo proprietário. Os testes usam um provedor falso que assina os tokens. Em 2026-12-31, os endereços usados responderam a credenciais fictícias com `invalid_client`, no formato que os testes simulam.
 - **Falta validar o envio com o Gmail real** (P-11), com as credenciais do proprietário. Os testes simulam a API do Google.
 - Não há botão para desvincular; por ora só é possível trocar a conta.
 - Identidade visual (P-01): a tela de login é neutra.
