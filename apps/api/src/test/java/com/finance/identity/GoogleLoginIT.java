@@ -162,6 +162,26 @@ class GoogleLoginIT extends HttpIT {
         assertLoginFails();
     }
 
+    /** Resposta copiada do Google de verdade para um cliente inexistente. */
+    @Test
+    void refusedClientCredentialsReturnToTheLogin() throws Exception {
+        returnFromGoogle(ownerSession());
+        google.tokenError = "{\"error\":\"invalid_client\",\"error_description\":\"The OAuth client was not found.\"}";
+
+        assertLoginFails();
+    }
+
+    @Test
+    void googleOutageNeitherSignsInNorEndsTheOpenSession() throws Exception {
+        returnFromGoogle(ownerSession());
+        google.unavailable = true;
+
+        assertLoginFails();
+        String session = ownerSession();
+        assertThat(location(returnFromGoogle(session))).isEqualTo(SITE + "/settings?google=failed");
+        assertThat(me(session).statusCode()).isEqualTo(200);
+    }
+
     @Test
     void redirectAddressDoesNotFollowTheHostOfTheRequest() throws Exception {
         HttpResponse<String> start = send(request("/oauth2/authorization/google")
