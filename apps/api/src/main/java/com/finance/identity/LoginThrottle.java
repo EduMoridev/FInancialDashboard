@@ -36,13 +36,17 @@ class LoginThrottle {
         jdbc.sql("DELETE FROM login_attempts WHERE email = ? AND origin = ?").params(email, origin).update();
     }
 
+    void reset(String email) {
+        jdbc.sql("DELETE FROM login_attempts WHERE email = ?").param(email).update();
+    }
+
     record Attempts(int attempts, int retryAfter) {
     }
 
     static class TooManyAttemptsException extends ApiException {
 
         TooManyAttemptsException(int retryAfterSeconds) {
-            super(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Muitas tentativas de login.");
+            super(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Muitas tentativas.");
             getHeaders().set(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds));
         }
     }
