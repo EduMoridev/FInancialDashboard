@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.security.Principal;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
@@ -34,13 +35,18 @@ class AuthController {
     private final LoginThrottle throttle;
     private final LoginSession loginSession;
     private final UserAccountRepository users;
+    private final GoogleIdentities googleIdentities;
+    private final boolean googleEnabled;
 
     AuthController(AuthenticationManager authenticationManager, LoginThrottle throttle,
-            LoginSession loginSession, UserAccountRepository users) {
+            LoginSession loginSession, UserAccountRepository users, GoogleIdentities googleIdentities,
+            ObjectProvider<GoogleLogin> googleLogin) {
         this.authenticationManager = authenticationManager;
         this.throttle = throttle;
         this.loginSession = loginSession;
         this.users = users;
+        this.googleIdentities = googleIdentities;
+        this.googleEnabled = googleLogin.getIfAvailable() != null;
     }
 
     /** O filtro CSRF grava o cookie XSRF-TOKEN; o corpo é vazio. */
@@ -77,6 +83,12 @@ class AuthController {
                 .orElseThrow(() -> new InsufficientAuthenticationException("Conta inexistente"));
     }
 
+    /** Público: a tela de login precisa saber se oferece o Google. Sem sessão, `linked` é sempre falso. */
+    @GetMapping("/google")
+    GoogleStatus google(Principal principal) {
+        return new GoogleStatus(googleEnabled, principal != null && googleIdentities.isLinked(principal.getName()));
+    }
+
     private Authentication authenticate(String email, String password) {
         passwordChecks.acquireUninterruptibly();
         try {
@@ -97,5 +109,8 @@ class AuthController {
     }
 
     record CurrentUser(@NotNull UUID id, @NotNull String email) {
+    }
+
+    record GoogleStatus(@NotNull boolean enabled, @NotNull boolean linked) {
     }
 }
