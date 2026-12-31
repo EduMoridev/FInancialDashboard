@@ -12,6 +12,7 @@ import java.util.Base64;
 import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -180,6 +181,16 @@ class GoogleLoginIT extends HttpIT {
         String session = ownerSession();
         assertThat(location(returnFromGoogle(session))).isEqualTo(SITE + "/settings?google=failed");
         assertThat(me(session).statusCode()).isEqualTo(200);
+    }
+
+    /** Sem limite de tempo, cada login preso ocuparia uma das 20 threads da API até o Google responder. */
+    @Test
+    @Timeout(20)
+    void silentGoogleDoesNotHoldTheRequest() throws Exception {
+        returnFromGoogle(ownerSession());
+        google.silent = true;
+
+        assertLoginFails();
     }
 
     @Test
