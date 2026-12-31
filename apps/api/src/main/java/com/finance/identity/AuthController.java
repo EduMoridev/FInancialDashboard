@@ -9,8 +9,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
@@ -40,13 +42,15 @@ class AuthController {
     private final LoginThrottle throttle;
     private final CookieCsrfTokenRepository csrfTokens;
     private final UserAccountRepository users;
+    private final IdleTimeout idleTimeout;
 
     AuthController(AuthenticationManager authenticationManager, LoginThrottle throttle,
-            CookieCsrfTokenRepository csrfTokens, UserAccountRepository users) {
+            CookieCsrfTokenRepository csrfTokens, UserAccountRepository users, IdleTimeout idleTimeout) {
         this.authenticationManager = authenticationManager;
         this.throttle = throttle;
         this.csrfTokens = csrfTokens;
         this.users = users;
+        this.idleTimeout = idleTimeout;
     }
 
     /** O filtro CSRF grava o cookie XSRF-TOKEN; o corpo é vazio. */
@@ -75,6 +79,10 @@ class AuthController {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         securityContexts.saveContext(context, request, response);
+        HttpSession session = request.getSession();
+        session.setMaxInactiveInterval(idleTimeout.minutes(authentication.getName()) * 60);
+        String userAgent = Objects.requireNonNullElse(request.getHeader(HttpHeaders.USER_AGENT), "");
+        session.setAttribute(SessionController.USER_AGENT, userAgent.substring(0, Math.min(255, userAgent.length())));
         csrfTokens.saveToken(csrfTokens.generateToken(request), request, response);
     }
 

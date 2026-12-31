@@ -2,49 +2,21 @@ package com.finance.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.finance.IntegrationTest;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
-import java.net.http.HttpResponse.BodyHandlers;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** HTTP real contra o Tomcat embutido: MockMvc não aplica a configuração de cookies nem os cabeçalhos do proxy. */
-@IntegrationTest
-class AuthenticationIT {
+class AuthenticationIT extends HttpIT {
 
-    private static final String OWNER = "dono@exemplo.test";
-    private static final String PASSWORD = "senha-ficticia-de-teste";
     private static final String WRONG_PASSWORD = "senha-errada-qualquer";
-    private static final String SESSION = "__Host-session";
-    private static final String CSRF = "XSRF-TOKEN";
-    private static final String ORIGIN = "203.0.113.1";
-
-    private final HttpClient http = HttpClient.newHttpClient();
-
-    @LocalServerPort
-    private int port;
-
-    @Autowired
-    private JdbcClient jdbc;
 
     @Autowired
     private PasswordEncoder passwords;
 
     @Autowired
     private UserAccountRepository users;
-
-    @BeforeEach
-    void clearAttempts() {
-        jdbc.sql("DELETE FROM login_attempts").update();
-    }
 
     @Test
     void ownerAccountIsStoredWithArgon2id() {
@@ -95,8 +67,10 @@ class AuthenticationIT {
         HttpResponse<String> wrongPassword = login(OWNER, WRONG_PASSWORD, ORIGIN, null);
 
         assertProblem(wrongPassword, 401, "INVALID_CREDENTIALS");
-        assertThat(login("ninguem@exemplo.test", PASSWORD, ORIGIN, null).body()).isEqualTo(wrongPassword.body());
-        assertThat(login("outra@exemplo.test", PASSWORD, ORIGIN, null).body()).isEqualTo(wrongPassword.body());
+        assertThat(withoutTraceId(login("ninguem@exemplo.test", PASSWORD, ORIGIN, null)))
+                .isEqualTo(withoutTraceId(wrongPassword));
+        assertThat(withoutTraceId(login("outra@exemplo.test", PASSWORD, ORIGIN, null)))
+                .isEqualTo(withoutTraceId(wrongPassword));
     }
 
     @Test
@@ -166,46 +140,7 @@ class AuthenticationIT {
         new OwnerBootstrap(users, passwords, jdbc, new IdentityProperties(OWNER, password)).run(null);
     }
 
-    private HttpResponse<String> login(String email, String password, String origin, String session) throws Exception {
-        return send(withCsrf(credentials(email, password).header("X-Forwarded-For", origin), session));
-    }
-
-    private HttpResponse<String> me(String session) throws Exception {
-        return send(request("/api/v1/auth/me").header("Cookie", session));
-    }
-
-    private HttpRequest.Builder credentials(String email, String password) {
-        return request("/api/v1/auth/login").header("Content-Type", "application/json")
-                .POST(BodyPublishers.ofString("{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password)));
-    }
-
-    /** Fluxo do navegador: recebe o cookie e devolve o valor no cabeçalho. */
-    private HttpRequest.Builder withCsrf(HttpRequest.Builder request, String session) throws Exception {
-        String token = cookie(send(request("/api/v1/auth/csrf")), CSRF);
-        return request.header("Cookie", session == null ? token : token + "; " + session)
-                .header("X-XSRF-TOKEN", token.substring(token.indexOf('=') + 1));
-    }
-
-    private HttpRequest.Builder request(String path) {
-        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
-    }
-
-    private HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
-        return http.send(request.build(), BodyHandlers.ofString());
-    }
-
-    private static String setCookie(HttpResponse<String> response, String name) {
-        return response.headers().allValues("Set-Cookie").stream()
-                .filter(cookie -> cookie.startsWith(name + "=")).findFirst().orElseThrow();
-    }
-
-    private static String cookie(HttpResponse<String> response, String name) {
-        return setCookie(response, name).split(";")[0];
-    }
-
-    private static void assertProblem(HttpResponse<String> response, int status, String code) {
-        assertThat(response.statusCode()).isEqualTo(status);
-        assertThat(response.headers().firstValue("Content-Type")).hasValue("application/problem+json");
-        assertThat(response.body()).contains("\"code\":\"" + code + "\"");
+    private static String withoutTraceId(HttpResponse<String> response) {
+        return response.body().replaceAll("[0-9a-f]{16}", "");
     }
 }

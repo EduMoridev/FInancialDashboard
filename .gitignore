@@ -33,3 +33,7 @@ exports/
 .DS_Store
 Thumbs.db
 *.log
+
+# Resultados do Playwright
+test-results/
+playwright-report/

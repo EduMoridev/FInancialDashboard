@@ -10,8 +10,8 @@ Como proprietário, quero entrar com e-mail e senha ou Google em um sistema sem 
 
 | Fatia | Entrega | Depende de |
 |---|---|---|
-| **1. Login** | conta do proprietário, login e logout por e-mail/senha, sessão JDBC, CSRF, limite de tentativas, contrato OpenAPI, proxy e tela neutra | — |
-| 2. Sessões | listar e revogar sessões, máximo absoluto de 24h, inatividade configurável, `traceId` nos erros, E2E Playwright | 1 |
+| 1. Login (entregue) | conta do proprietário, login e logout por e-mail/senha, sessão JDBC, CSRF, limite de tentativas, contrato OpenAPI, proxy e tela neutra | — |
+| **2. Sessões** | listar e revogar sessões, máximo absoluto de 24h, inatividade configurável, `traceId` nos erros, E2E Playwright | 1 |
 | 3. Google | OIDC com state/nonce, vínculo seguro (`auth_identities`) | 1 e credenciais OAuth criadas pelo proprietário |
 | 4. Recuperação | token de uso único em 15 min (`password_reset_tokens`), envio de e-mail | 1 e P-11 (viabilidade do Gmail) |
 
@@ -30,11 +30,17 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 9. A sessão expira após 30 minutos sem uso.
 10. Cookie `__Host-session`: HttpOnly, Secure, SameSite=Lax, Path=/. O perfil `local` usa `session` sem Secure, só para HTTP em localhost.
 
-## Fatia 2 — requisitos já definidos
+## Fatia 2 — regras
 
-- A lista de sessões devolve identificadores derivados, nunca o id real, que dá acesso à sessão.
-- Revogar sessão de outro usuário responde 404. O teste com dois usuários fictícios é a evidência de "propriedade validada".
-- O máximo de 24h conta a partir do login e exige verificação própria: o Spring Session só expira por inatividade.
+1. A lista mostra as sessões abertas do usuário, com início, último uso, navegador e qual é a atual. Cada uma é identificada pelo hash SHA-256 do id real, que nunca sai da API porque dá acesso à sessão.
+2. Encerrar uma sessão exige login há no máximo 10 minutos; depois disso a API responde 403 `REAUTHENTICATION_REQUIRED` e a tela pede a senha. Confirmar a senha é um novo login, que cria outra sessão.
+3. Encerrar sessão inexistente ou de outro usuário responde o mesmo 404.
+4. Toda sessão termina 24 horas depois do login, mesmo em uso. A verificação é própria, porque o Spring Session só expira por inatividade.
+5. O tempo de inatividade vai de 5 a 240 minutos, com padrão de 30. A mudança vale para as sessões abertas e para as próximas.
+6. Quando o tempo termina, a página é recarregada e leva ao login, sem deixar dados na tela. A contagem é única para todas as abas do navegador.
+7. Toda resposta de erro traz `traceId`, que também aparece nas linhas de log da requisição.
+
+**Suposições a confirmar pelo proprietário:** os 10 minutos da regra 2 e os limites de 5 e 240 minutos da regra 5. Os documentos pedem "reautenticação recente" e inatividade "configurável", sem valores.
 
 ## API
 
@@ -44,6 +50,10 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 | POST /api/v1/auth/login | 204 e cookie de sessão | 400, 401 `INVALID_CREDENTIALS`, 403, 429 com `Retry-After` |
 | POST /api/v1/auth/logout | 204 | 401, 403 |
 | GET /api/v1/auth/me | 200 `{id, email}` | 401 `UNAUTHENTICATED` |
+| GET /api/v1/auth/sessions | 200, da mais recente para a mais antiga | 401 |
+| DELETE /api/v1/auth/sessions/{id} | 204 | 401, 403 `REAUTHENTICATION_REQUIRED`, 404 |
+| GET /api/v1/settings | 200 `{idleMinutes}` | 401 |
+| PATCH /api/v1/settings | 200 `{idleMinutes}` | 400, 401, 403 |
 
 Mutações enviam o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. Erros seguem Problem Details com `code`. O contrato gerado fica em `contracts/openapi/finance-api.json`.
 
@@ -51,6 +61,7 @@ Mutações enviam o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. E
 
 - `users`: id, email único normalizado, password_hash, created_at, updated_at, version. `name`, `status` e `email_verified_at` do dicionário entram com a fatia que os usar.
 - `login_attempts`: chave (e-mail e origem), contagem e início da janela. Não estava no dicionário; atende a "persistir limites críticos" do SECURITY. Linhas vencidas são apagadas na próxima tentativa.
+- `user_settings`: por ora só `idle_minutes`. Os demais campos do dicionário entram com a feature que os usar.
 - `spring_session` e `spring_session_attributes`: schema oficial.
 
 ## Cenários
@@ -84,6 +95,25 @@ Scenario: Logout revoga a sessão
  When faço logout
  Then o cookie antigo recebe 401
 
+Scenario: Encerrar outra sessão
+ Given duas sessões abertas e login recente na atual
+ When encerro a outra
+ Then ela recebe 401 e a atual continua
+
+Scenario: Sessão de outro usuário
+ When tento encerrar a sessão de outro usuário
+ Then recebo 404 e ela continua aberta
+
+Scenario: Limite de 24 horas
+ Given um login feito há 24 horas e a sessão em uso
+ When faço qualquer requisição
+ Then recebo 401
+
+Scenario: Inatividade
+ Given o tempo de inatividade em 5 minutos
+ When passo 5 minutos sem usar nenhuma aba
+ Then a tela volta para o login
+
 Scenario: Mutação sem CSRF
  When envio o login sem o token
  Then recebo 403
@@ -93,5 +123,6 @@ Scenario: Mutação sem CSRF
 
 - **Resolver antes do primeiro deploy:** atrás da Vercel, a API tende a ver o mesmo IP para todos os visitantes. Quem souber o e-mail do proprietário poderia mantê-lo bloqueado com cinco erros a cada 15 minutos. Definir como obter a origem real (P-12).
 - Muitos logins simultâneos com e-mails diferentes ocupam as 20 threads à espera do cálculo de senha e atrasam os demais pedidos. Tratar em F31.
+- A tela só renova a sessão no servidor quando faz uma requisição. Tratar quando houver formulários longos (F06), para não perder o que foi digitado.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.
 - Identidade visual (P-01): a tela de login é neutra.

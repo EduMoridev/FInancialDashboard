@@ -1,6 +1,6 @@
 "use client";
 
-export default function DashboardError() {
+export default function AppError() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col items-start gap-4 p-6">
       <p role="alert">Não foi possível falar com o servidor. Ele pode estar iniciando.</p>

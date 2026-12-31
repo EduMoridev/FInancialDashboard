@@ -1,6 +1,10 @@
 package com.finance.identity;
 
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.Filter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import java.time.Duration;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +23,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -26,10 +31,13 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableConfigurationProperties(IdentityProperties.class)
 class SecurityConfiguration {
 
+    static final Duration MAX_SESSION_AGE = Duration.ofHours(24);
+
     @Bean
     SecurityFilterChain api(HttpSecurity http, CookieCsrfTokenRepository csrfTokens,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
         return http
+                .addFilterBefore(endOldSessions(), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health/**", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
@@ -44,6 +52,18 @@ class SecurityConfiguration {
                         .accessDeniedHandler((request, response, ex) ->
                                 errors.resolveException(request, response, null, ex)))
                 .build();
+    }
+
+    /** O Spring Session só expira por inatividade; o login sempre cria uma sessão, então a idade conta desde ele. */
+    private static Filter endOldSessions() {
+        return (request, response, chain) -> {
+            HttpSession session = ((HttpServletRequest) request).getSession(false);
+            if (session != null
+                    && session.getCreationTime() <= System.currentTimeMillis() - MAX_SESSION_AGE.toMillis()) {
+                session.invalidate();
+            }
+            chain.doFilter(request, response);
+        };
     }
 
     @Bean
