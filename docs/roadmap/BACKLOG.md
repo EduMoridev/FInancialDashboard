@@ -30,7 +30,7 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Bootstrap allowlist, hash Argon2, OAuth state/nonce, CSRF, reset e sessões; testar proxy.
 
 **Tarefas**
-- [ ] F02-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
+- [ ] F02-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F02-identity.md).
 - [ ] F02-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
 - [ ] F02-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
 - [ ] F02-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
