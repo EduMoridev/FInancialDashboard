@@ -14,7 +14,7 @@ As decisões anteriores estão consolidadas, mas não equivalem a software pront
 | P-08 | Consumo elegível e fechamento de renda percentual no orçamento | fixtures de parcelas, pagamentos e sobras; recálculo determinístico |
 | P-09 | Despesas comuns que invadem reservas virtuais | alerta e fluxo de conciliação; decidir bloqueio/liberação antes de metas |
 | P-10 | Fórmulas de cenários otimista/pessimista e gastos variáveis, projeção de metas | documentar premissas e evitar dupla contagem; não vender como probabilidade |
-| P-11 | Gmail pessoal sem domínio: SMTP do Render, OAuth Gmail API, recuperação de senha | spike seguro; fallback interno, comunicar limitações; nenhuma senha real no repo |
+| P-11 | Gmail pessoal sem domínio: SMTP descartado, porque o Render gratuito bloqueia as portas; Gmail API implementada para a recuperação de senha (F02), falta validar com credenciais reais | spike seguro; fallback interno, comunicar limitações; nenhuma senha real no repo |
 | P-12 | Render memória/cold start/proxy, Vercel limits, Neon versão/quota e OAuth callback | medir deployment real; mudança paga exige autorização |
 | P-13 | Jobs externos e horários reais, quotas e autenticação | testar atraso/retries/idempotência, sem pings artificiais |
 | P-14 | R2 ativação/custos, criptografia, chave privada e restore mensal | testar antes de inserir dados reais; decidir fluxo seguro de chave |
