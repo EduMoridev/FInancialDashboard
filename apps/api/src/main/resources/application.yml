@@ -53,3 +53,8 @@ management:
       show-details: never
       probes:
         enabled: true
+
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    enabled: false
