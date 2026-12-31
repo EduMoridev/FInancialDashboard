@@ -4,7 +4,7 @@ Kanban: Backlog → Ready → In Progress → Review → Testing → Done. WIP m
 
 ## Git
 
-Trunk-Based Development, main estável, branches curtas `feat/042-account-management`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/`, `perf/`, `ci/`, `hotfix/`. `git switch main; git pull --ff-only origin main; git switch -c feat/<issue>-<name>`. PR, revisão própria, checks, squash merge e excluir branch; sem force push/direct commits. Proteções conforme plano GitHub; se indisponíveis, convenção + CI. Nunca executar Git destrutivo sem autorização. Conventional Commits inglês `feat(accounts): implement opening balance`, `fix(ledger): prevent duplicate postings`, `feat(api)!: change contract` + BREAKING CHANGE. Commitlint. SemVer 0.x marcos, 1.0 estável, CHANGELOG e Release Please. Deploy apenas autorizado.
+Trunk-Based Development, main estável, branches curtas `feat/042-account-management`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/`, `perf/`, `ci/`, `hotfix/`. `git switch main; git pull --ff-only origin main; git switch -c feat/<issue>-<name>`. PR, revisão própria, checks, Rebase and merge e excluir branch; vários commits pequenos por PR, um por mudança lógica, cada um compilando sozinho; sem force push/direct commits. Proteções conforme plano GitHub; se indisponíveis, convenção + CI. Nunca executar Git destrutivo sem autorização. Conventional Commits inglês `feat(accounts): implement opening balance`, `fix(ledger): prevent duplicate postings`, `feat(api)!: change contract` + BREAKING CHANGE. Commitlint. SemVer 0.x marcos, 1.0 estável, CHANGELOG e Release Please. Deploy apenas autorizado.
 
 ## Vertical Slice
 
