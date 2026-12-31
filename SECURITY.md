@@ -20,7 +20,7 @@ Login 5 falhas/15min (conta + origem, evitar lockout abusivo), reset 3/h, leitur
 
 ## Segredos e publicação
 
-Render env: DATABASE_URL/USERNAME/PASSWORD, GOOGLE_CLIENT_ID/SECRET, APP_PUBLIC_URL, APP_ALLOWED_EMAIL, APP_INITIAL_PASSWORD (temporária: cria a conta ou redefine a senha e deve ser removida em seguida), credenciais Gmail (escopo mínimo), INTERNAL_JOB_SECRET. Vercel: BACKEND_URL e variáveis públicas não secretas; nunca segredo NEXT_PUBLIC_. GitHub Secrets: deploy e backup, credencial restrita R2. Gitleaks e revisão de todo histórico antes de publicar; rotacionar qualquer segredo exposto, mesmo se removido. Dependabot, Trivy, CodeQL se disponível no plano, revisão de CVEs. Não compartilhar relatórios reais em demonstração.
+Render env: DATABASE_URL/USERNAME/PASSWORD, GOOGLE_CLIENT_ID/SECRET, APP_PUBLIC_URL, APP_ALLOWED_EMAIL, APP_INITIAL_PASSWORD (temporária: cria a conta ou redefine a senha e deve ser removida em seguida), GMAIL_REFRESH_TOKEN (escopo `gmail.send`), INTERNAL_JOB_SECRET. Vercel: BACKEND_URL e variáveis públicas não secretas; nunca segredo NEXT_PUBLIC_. GitHub Secrets: deploy e backup, credencial restrita R2. Gitleaks e revisão de todo histórico antes de publicar; rotacionar qualquer segredo exposto, mesmo se removido. Dependabot, Trivy, CodeQL se disponível no plano, revisão de CVEs. Não compartilhar relatórios reais em demonstração.
 
 ## PWA e operação
 

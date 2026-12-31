@@ -12,8 +12,8 @@ Como proprietário, quero entrar com e-mail e senha ou Google em um sistema sem 
 |---|---|---|
 | 1. Login (entregue) | conta do proprietário, login e logout por e-mail/senha, sessão JDBC, CSRF, limite de tentativas, contrato OpenAPI, proxy e tela neutra | — |
 | 2. Sessões (entregue) | listar e revogar sessões, máximo absoluto de 24h, inatividade configurável, `traceId` nos erros, E2E Playwright | 1 |
-| **3. Google** | OIDC com state/nonce, vínculo seguro (`auth_identities`) | 1 e credenciais OAuth criadas pelo proprietário |
-| 4. Recuperação | token de uso único em 15 min (`password_reset_tokens`), envio de e-mail | 1 e P-11 (viabilidade do Gmail) |
+| 3. Google (entregue; falta validar com credenciais reais) | OIDC com state/nonce, vínculo seguro (`auth_identities`) | 1 e credenciais OAuth criadas pelo proprietário |
+| **4. Recuperação** | token de uso único em 15 min (`password_reset_tokens`), envio de e-mail | 1 e P-11 (viabilidade do Gmail) |
 
 F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 
@@ -58,6 +58,29 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 2. Definir `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `APP_PUBLIC_URL` no ambiente da API.
 3. Incluir `google` em `SPRING_PROFILES_ACTIVE` (local: `local,google`).
 
+## Fatia 4 — regras
+
+1. A recuperação só existe com um meio de enviar e-mail: o perfil `gmail` em produção ou o simulado do perfil `local`, que escreve a mensagem no log. Sem nenhum dos dois, a tela não mostra a opção.
+2. O pedido recebe sempre a mesma resposta, sem revelar se a conta existe. O envio ocorre em segundo plano, para que o tempo de resposta também não revele.
+3. O link vale 15 minutos e uma única vez. Pedir outro invalida o anterior. O banco guarda só o hash do token.
+4. O token vai no fragmento do endereço (`#`), que o navegador não envia ao servidor nem deixa em logs de acesso.
+5. São no máximo cinco pedidos por e-mail a cada 15 minutos, sem considerar a origem, para que trocar de IP não permita encher a caixa de entrada do proprietário.
+6. Trocar a senha encerra todas as sessões e libera o bloqueio por tentativas erradas. Uma senha fora do tamanho é recusada sem gastar o link.
+7. Falha no envio fica no log com o motivo dado pelo Google. A alternativa continua sendo `APP_INITIAL_PASSWORD` (fatia 1, regra 2).
+
+### Por que a API do Gmail e não SMTP
+
+O plano gratuito do Render [bloqueia as portas 25, 465 e 587](https://render.com/docs/outbound-connections) (consultado em 2026-12-31). O registro de decisões prevê a API HTTPS do Gmail nesse caso.
+
+### Ativar
+
+1. No mesmo projeto do Google Cloud da fatia 3, ativar a Gmail API e adicionar o escopo `https://www.googleapis.com/auth/gmail.send`, que só permite enviar.
+2. Em Google Auth Platform → Audience, publicar o app como **In production**. Em **Testing**, o token [expira em 7 dias](https://developers.google.com/identity/protocols/oauth2#expiration).
+3. Obter o refresh token no [OAuth Playground](https://developers.google.com/oauthplayground): na engrenagem, marcar "Use your own OAuth credentials"; autorizar só o escopo acima. O cliente OAuth precisa aceitar o redirecionamento `https://developers.google.com/oauthplayground`, que pode ser removido depois.
+4. Definir `GMAIL_REFRESH_TOKEN`, além de `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `APP_PUBLIC_URL`, e incluir `gmail` em `SPRING_PROFILES_ACTIVE`.
+
+O token também deixa de valer se a senha da conta Google mudar ou se ficar seis meses sem uso.
+
 ## API
 
 | Método e caminho | Sucesso | Erros |
@@ -71,6 +94,9 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 | GET /api/v1/auth/google | 200 `{enabled, linked}`, público | — |
 | GET /oauth2/authorization/google | 302 para o Google | 401 sem o perfil `google` |
 | GET /login/oauth2/code/google | 302 para `/` ou `/settings?google=linked` | 302 com `?google=failed` |
+| GET /api/v1/auth/forgot-password | 200 `{enabled}`, público | — |
+| POST /api/v1/auth/forgot-password | 204 | 400, 403, 404 sem envio configurado, 429 com `Retry-After` |
+| POST /api/v1/auth/reset-password | 204 | 400 (`INVALID_RESET_TOKEN` para o link), 403 |
 | GET /api/v1/settings | 200 `{idleMinutes}` | 401 |
 | PATCH /api/v1/settings | 200 `{idleMinutes}` | 400, 401, 403 |
 
@@ -82,6 +108,7 @@ Mutações enviam o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. E
 - `login_attempts`: chave (e-mail e origem), contagem e início da janela. Não estava no dicionário; atende a "persistir limites críticos" do SECURITY. Linhas vencidas são apagadas na próxima tentativa.
 - `user_settings`: por ora só `idle_minutes`. Os demais campos do dicionário entram com a feature que os usar.
 - `auth_identities`: conta Google vinculada (`sub` e e-mail verificado).
+- `password_reset_tokens`: no máximo um por usuário, apagado ao ser usado.
 - `spring_session` e `spring_session_attributes`: schema oficial.
 
 ## Cenários
@@ -143,6 +170,17 @@ Scenario: Vincular e entrar
  When vinculo a conta Google do meu e-mail
  Then o próximo login com ela abre uma sessão nova
 
+Scenario: Recuperar a senha
+ Given pedi o link e o recebi por e-mail
+ When defino uma nova senha em até 15 minutos
+ Then só a nova senha entra
+ And as sessões abertas recebem 401
+ And o mesmo link não funciona de novo
+
+Scenario: E-mail desconhecido
+ When peço o link com um e-mail sem conta
+ Then recebo a mesma resposta e nenhum e-mail é enviado
+
 Scenario: Mutação sem CSRF
  When envio o login sem o token
  Then recebo 403
@@ -155,5 +193,6 @@ Scenario: Mutação sem CSRF
 - A tela só renova a sessão no servidor quando faz uma requisição. Tratar quando houver formulários longos (F06), para não perder o que foi digitado.
 - CSP completa de scripts fica para F31; nesta fatia o frontend já proíbe ser embutido em outra página.
 - **Falta validar com o Google real**, com credenciais criadas pelo proprietário. Os testes usam um provedor falso que assina os tokens.
+- **Falta validar o envio com o Gmail real** (P-11), com as credenciais do proprietário. Os testes simulam a API do Google.
 - Não há botão para desvincular; por ora só é possível trocar a conta.
 - Identidade visual (P-01): a tela de login é neutra.
