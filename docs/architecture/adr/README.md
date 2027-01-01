@@ -18,3 +18,4 @@
 - [ADR-016 — Caixa e crédito](ADR-016-cash-and-credit-views.md)
 - [ADR-017 — Investimentos patrimoniais](ADR-017-manual-investments.md)
 - [ADR-018 — Rebase and merge](ADR-018-rebase-merge.md)
+- [ADR-019 — Testes de propriedades sem jqwik](ADR-019-property-tests-without-jqwik.md)

@@ -22,7 +22,7 @@ Versões principais são referências aprovadas; fixar versões exatas no lockfi
 | PWA | Manifest Next.js, Service Worker nativo, cache de estáticos, online obrigatório |
 | Deploy | Vercel Hobby, Render Free Docker, Neon Free PostgreSQL, Cloudflare R2, GitHub Actions |
 | Backup | pg_dump/pg_restore, age, SHA-256, S3-compatible R2 |
-| Backend tests | JUnit Jupiter, Mockito, AssertJ, Testcontainers, MockMvc, WireMock, ArchUnit, Modulith Test, jqwik, JaCoCo |
+| Backend tests | JUnit Jupiter, Mockito, AssertJ, Testcontainers, MockMvc, WireMock, ArchUnit, Modulith Test, propriedades em JUnit puro (ADR-019), JaCoCo |
 | Frontend tests | Vitest, React Testing Library, MSW, Playwright, axe-core; Storybook posterior |
 | Qualidade | ESLint, Prettier, Spotless, SpotBugs, Checkstyle, Commitlint, Husky, lint-staged, Dependabot, CodeQL (se disponível), Trivy, Gitleaks |
 | Ferramentas | Bruno, DBeaver, IntelliJ IDEA, VS Code, Docker Compose, Release Please |
