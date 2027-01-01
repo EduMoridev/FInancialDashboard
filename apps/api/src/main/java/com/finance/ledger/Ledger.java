@@ -5,6 +5,7 @@ import com.finance.shared.Money;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Currency;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -56,6 +57,24 @@ public class Ledger {
                 .query((row, index) -> Map.entry(row.getObject("id", UUID.class),
                         new Money(row.getBigDecimal("balance"), Currency.getInstance(row.getString("currency_code")))))
                 .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    /** Impede lançamentos na conta até o fim da transação e devolve o saldo, que por isso não muda enquanto ela durar. */
+    public Money lock(UUID userId, UUID accountId) {
+        jdbc.sql("SELECT id FROM ledger_accounts WHERE user_id = ? AND id = ? FOR UPDATE").params(userId, accountId)
+                .query(UUID.class).single();
+        // Só depois da trava: uma consulta nova enxerga o que foi gravado durante a espera.
+        return balances(userId, List.of(accountId)).get(accountId);
+    }
+
+    /** Encerra a conta, que precisa estar zerada (FIN-010). O banco recusa postings nela a partir daí (V009). */
+    public void close(UUID userId, UUID accountId) {
+        if (lock(userId, accountId).value().signum() != 0) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "ACCOUNT_HAS_BALANCE",
+                    "Só é possível arquivar uma conta com saldo zero.");
+        }
+        jdbc.sql("UPDATE ledger_accounts SET active = false WHERE user_id = ? AND id = ?").params(userId, accountId)
+                .update();
     }
 
     public UUID post(UUID userId, JournalEntry entry) {
