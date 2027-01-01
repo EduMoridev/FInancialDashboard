@@ -6,8 +6,13 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -27,7 +32,6 @@ class GoogleLoginIT extends HttpIT {
         String provider = "spring.security.oauth2.client.provider.google.";
         registry.add(provider + "token-uri", () -> google.url("/token"));
         registry.add(provider + "jwk-set-uri", () -> google.url("/jwks"));
-        registry.add(provider + "user-info-uri", () -> google.url("/userinfo"));
     }
 
     @BeforeEach
@@ -36,6 +40,33 @@ class GoogleLoginIT extends HttpIT {
         google.subject = "sub-do-dono";
         google.email = "Dono@Exemplo.test";
         google.emailVerified = true;
+        google.recover();
+    }
+
+    @Test
+    void asksGoogleOnlyForTheIdentityOfTheRegisteredClient() throws Exception {
+        HttpResponse<String> start = startLogin(null);
+
+        assertThat(location(start)).startsWith("https://accounts.google.com/o/oauth2/v2/auth?");
+        assertThat(parameter(start, "response_type")).isEqualTo("code");
+        assertThat(parameter(start, "client_id")).isEqualTo(FakeGoogle.CLIENT_ID);
+        assertThat(parameter(start, "scope")).isEqualTo("openid email");
+        assertThat(parameter(start, "code_challenge_method")).isEqualTo("S256");
+        assertThat(parameter(start, "nonce")).isNotBlank();
+    }
+
+    @Test
+    void exchangesTheReceivedCodeWithTheClientSecret() throws Exception {
+        HttpResponse<String> start = startLogin(null);
+        callback("code=codigo-recebido&state=" + state(start), cookie(start, SESSION));
+
+        var sent = UriComponentsBuilder.newInstance().query(google.tokenRequest).build().getQueryParams().toSingleValueMap();
+        assertThat(sent).containsEntry("grant_type", "authorization_code").containsEntry("code", "codigo-recebido")
+                .containsKey("code_verifier");
+        assertThat(URLDecoder.decode(sent.get("redirect_uri"), StandardCharsets.UTF_8))
+                .isEqualTo(SITE + "/login/oauth2/code/google");
+        assertThat(google.tokenAuthorization).isEqualTo("Basic " + Base64.getEncoder()
+                .encodeToString((FakeGoogle.CLIENT_ID + ":segredo-ficticio").getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
@@ -118,6 +149,51 @@ class GoogleLoginIT extends HttpIT {
     }
 
     @Test
+    void idTokensNotIssuedByGoogleForThisClientAreRefused() throws Exception {
+        returnFromGoogle(ownerSession());
+
+        google.signingKey = FakeGoogle.newKey();
+        assertLoginFails();
+        google.recover();
+        google.claims = token -> token.audience("outro-cliente");
+        assertLoginFails();
+        google.claims = token -> token.issuer("https://malicioso.exemplo.test");
+        assertLoginFails();
+        google.claims = token -> token.expirationTime(Date.from(Instant.now().minus(Duration.ofMinutes(5))));
+        assertLoginFails();
+    }
+
+    /** Resposta copiada do Google de verdade para um cliente inexistente. */
+    @Test
+    void refusedClientCredentialsReturnToTheLogin() throws Exception {
+        returnFromGoogle(ownerSession());
+        google.tokenError = "{\"error\":\"invalid_client\",\"error_description\":\"The OAuth client was not found.\"}";
+
+        assertLoginFails();
+    }
+
+    @Test
+    void googleOutageNeitherSignsInNorEndsTheOpenSession() throws Exception {
+        returnFromGoogle(ownerSession());
+        google.unavailable = true;
+
+        assertLoginFails();
+        String session = ownerSession();
+        assertThat(location(returnFromGoogle(session))).isEqualTo(SITE + "/settings?google=failed");
+        assertThat(me(session).statusCode()).isEqualTo(200);
+    }
+
+    /** Sem limite de tempo, cada login preso ocuparia uma das 20 threads da API até o Google responder. */
+    @Test
+    @Timeout(20)
+    void silentGoogleDoesNotHoldTheRequest() throws Exception {
+        returnFromGoogle(ownerSession());
+        google.silent = true;
+
+        assertLoginFails();
+    }
+
+    @Test
     void redirectAddressDoesNotFollowTheHostOfTheRequest() throws Exception {
         HttpResponse<String> start = send(request("/oauth2/authorization/google")
                 .header("X-Forwarded-Host", "malicioso.exemplo.test"));
@@ -139,6 +215,12 @@ class GoogleLoginIT extends HttpIT {
 
     private HttpResponse<String> callback(String query, String session) throws Exception {
         return send(request("/login/oauth2/code/google?" + query).header("Cookie", session));
+    }
+
+    private void assertLoginFails() throws Exception {
+        jdbc.sql("DELETE FROM spring_session").update();
+        assertThat(location(returnFromGoogle(null))).isEqualTo(SITE + "/login?google=failed");
+        assertThat(jdbc.sql("SELECT count(principal_name) FROM spring_session").query(Integer.class).single()).isZero();
     }
 
     private void assertNotLinked() {

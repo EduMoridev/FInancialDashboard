@@ -2,14 +2,12 @@ package com.finance.identity;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -30,7 +28,8 @@ class GmailEmailProvider implements EmailProvider {
             @Value("${app.gmail.client-secret}") String clientSecret,
             @Value("${app.gmail.refresh-token}") String refreshToken,
             @Value("${app.gmail.token-uri}") String tokenUri, @Value("${app.gmail.send-uri}") String sendUri) {
-        this(RestClient.builder().requestFactory(withTimeout()), clientId, clientSecret, refreshToken, tokenUri, sendUri);
+        this(RestClient.builder().requestFactory(GoogleHttp.withTimeout()), clientId, clientSecret, refreshToken,
+                tokenUri, sendUri);
     }
 
     GmailEmailProvider(RestClient.Builder http, String clientId, String clientSecret, String refreshToken,
@@ -69,12 +68,6 @@ class GmailEmailProvider implements EmailProvider {
 
     private static byte[] utf8(String value) {
         return value.getBytes(StandardCharsets.UTF_8);
-    }
-
-    private static JdkClientHttpRequestFactory withTimeout() {
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
-        factory.setReadTimeout(Duration.ofSeconds(15));
-        return factory;
     }
 
     private record AccessToken(@JsonProperty("access_token") String value) {

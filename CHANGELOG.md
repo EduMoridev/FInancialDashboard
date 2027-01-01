@@ -4,6 +4,7 @@
 
 - Especificação de planejamento v1.0 consolidada em 2026-12-03.
 - Nenhuma release de software criada por este pacote; iniciar F01 e seguir roadmap.
+- F02: chamadas ao Google limitadas a 15 segundos e uma a menos por login; testes das chamadas e das falhas do Google e do Gmail.
 - F02, fatia 4: recuperação de senha por link de uso único enviado pela API do Gmail (perfil `gmail`); em desenvolvimento, o e-mail aparece no log.
 - F02, fatia 3: login com Google por vínculo feito em Configurações, desligado até existirem credenciais (perfil `google`).
 - F02, fatia 2: lista e encerramento de sessões, limite de 24 horas, tempo de inatividade configurável, `traceId` nos erros e testes E2E com Playwright no workflow `e2e`.

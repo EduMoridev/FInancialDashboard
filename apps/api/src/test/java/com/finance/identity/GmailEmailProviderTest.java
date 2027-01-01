@@ -6,6 +6,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withForbiddenRequest;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import java.nio.charset.StandardCharsets;
@@ -67,5 +68,16 @@ class GmailEmailProviderTest {
 
         assertThatThrownBy(() -> gmail.send("dono@exemplo.test", "Assunto", "Texto"))
                 .isInstanceOf(HttpClientErrorException.class).hasMessageContaining("invalid_grant");
+    }
+
+    @Test
+    void reportsARefusedMessage() {
+        google.expect(requestTo("https://token.exemplo.test"))
+                .andRespond(withSuccess("{\"access_token\":\"acesso\"}", MediaType.APPLICATION_JSON));
+        google.expect(requestTo("https://envio.exemplo.test"))
+                .andRespond(withForbiddenRequest().body("insufficientPermissions"));
+
+        assertThatThrownBy(() -> gmail.send("dono@exemplo.test", "Assunto", "Texto"))
+                .isInstanceOf(HttpClientErrorException.class).hasMessageContaining("insufficientPermissions");
     }
 }

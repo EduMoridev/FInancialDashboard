@@ -20,7 +20,6 @@ function idToken() {
 const json = {
   "/token": () => ({ access_token: "ficticio", token_type: "Bearer", scope: "openid email", id_token: idToken() }),
   "/jwks": () => ({ keys: [{ ...publicKey.export({ format: "jwk" }), kid: "ficticia", alg: "RS256", use: "sig" }] }),
-  "/userinfo": () => account,
   "/last-email": () => ({ text: lastEmail }),
 };
 

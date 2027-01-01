@@ -30,13 +30,15 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Bootstrap allowlist, hash Argon2, OAuth state/nonce, CSRF, reset e sessões; testar proxy.
 
 **Tarefas**
-- [ ] F02-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F02-identity.md).
-- [ ] F02-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
-- [ ] F02-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
-- [ ] F02-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
-- [ ] F02-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
+- [x] F02-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F02-identity.md).
+- [x] F02-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
+- [x] F02-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
+- [x] F02-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
+- [x] F02-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
 
 **Aceitação:** Cadastro público bloqueado; sessão revogável; propriedade validada. Evidência de teste e DoD obrigatórios.
+
+**Concluída em 2026-12-31** (commit 8809f40), validada pelo proprietário na aplicação local. Evidência: [api-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53057121273), [web-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53057121339) e [e2e](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53057121331) verdes. Adiado com aprovação do proprietário, para antes do primeiro deploy: validar login com Google e envio pelo Gmail com credenciais reais (P-11).
 
 ## F03 — Money e Ledger
 

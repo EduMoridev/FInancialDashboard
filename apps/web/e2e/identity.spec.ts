@@ -118,6 +118,8 @@ test("as telas são acessíveis e cabem em 360 px", async ({ page }) => {
 test("recupera a senha pelo link do e-mail", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", { name: "Esqueci minha senha" }).click();
+  // O login também tem um campo "E-mail": sem esperar, o teste poderia preencher a tela antiga.
+  await expect(page.getByRole("heading", { name: "Recuperar senha" })).toBeVisible();
   await page.getByLabel("E-mail").fill(owner.email);
   await page.getByRole("button", { name: "Enviar link" }).click();
   await expect(page.getByRole("status")).toContainText("você receberá um link");

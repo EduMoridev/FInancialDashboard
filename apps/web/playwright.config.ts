@@ -44,7 +44,6 @@ export default defineConfig({
         [`${provider}_AUTHORIZATIONURI`]: `${fakeGoogle}/authorize`,
         [`${provider}_TOKENURI`]: `${fakeGoogle}/token`,
         [`${provider}_JWKSETURI`]: `${fakeGoogle}/jwks`,
-        [`${provider}_USERINFOURI`]: `${fakeGoogle}/userinfo`,
       },
       reuseExistingServer: false,
     },

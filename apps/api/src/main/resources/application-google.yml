@@ -13,3 +13,7 @@ spring:
             # Endereço fixo do frontend: não pode depender do cabeçalho Host.
             redirect-uri: ${APP_PUBLIC_URL}/login/oauth2/code/google
             scope: openid,email
+        provider:
+          google:
+            # O id_token assinado já traz o e-mail e a verificação; vazio dispensa mais uma chamada ao Google.
+            user-info-uri: ""
