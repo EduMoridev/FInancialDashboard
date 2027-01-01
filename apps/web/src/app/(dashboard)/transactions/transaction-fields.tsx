@@ -1,0 +1,175 @@
+"use client";
+
+import { useState } from "react";
+import { inputClass } from "@/components/ui/classes";
+import type { components } from "@/lib/api/schema";
+import { categoryTypes, type Category, type CategoryType } from "../categories/category-types";
+import { categoryLabel, paymentMethods, type PaymentMethod, type Transaction } from "./transaction-labels";
+
+export type Options = { categories: Category[]; accounts: components["schemas"]["AccountResponse"][] };
+
+const labelClass = "flex min-w-0 flex-col gap-1 text-sm";
+
+/** Campos do cadastro e da edição. */
+export function TransactionFields({
+  transaction,
+  date,
+  categories,
+  accounts,
+}: Options & { transaction?: Transaction; date: string }) {
+  const [type, setType] = useState<CategoryType>(transaction?.type ?? "EXPENSE");
+  // O que foi arquivado depois continua na lista da transação que já o usa, senão salvar apagaria a escolha.
+  const selectable = categories
+    .filter((category) => category.type === type && (!category.archived || category.id === transaction?.categoryId))
+    .map((category) => ({
+      id: category.id,
+      label: `${categoryLabel(categories, category.id)}${category.archived ? " (arquivada)" : ""}`,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
+  const usable = accounts.filter((account) => !account.archived || account.id === transaction?.defaultAccountId);
+
+  return (
+    <>
+      <label className={labelClass}>
+        Tipo
+        <select
+          name="type"
+          value={type}
+          onChange={(event) => setType(event.target.value as CategoryType)}
+          className={inputClass}
+        >
+          {Object.entries(categoryTypes).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={labelClass}>
+        Valor (R$)
+        <input
+          name="amount"
+          type="number"
+          step="0.01"
+          min="0.01"
+          required
+          defaultValue={transaction?.amount.value}
+          className={inputClass}
+        />
+      </label>
+      <label className={`${labelClass} sm:col-span-2`}>
+        Título
+        <input
+          name="title"
+          required
+          maxLength={150}
+          autoComplete="off"
+          defaultValue={transaction?.title}
+          className={inputClass}
+        />
+      </label>
+      <label className={labelClass}>
+        Data
+        <input
+          name="transactionDate"
+          type="date"
+          required
+          min="1900-01-01"
+          max="2100-12-31"
+          defaultValue={transaction?.transactionDate ?? date}
+          className={inputClass}
+        />
+      </label>
+      <label className={labelClass}>
+        Vencimento (opcional)
+        <input
+          name="dueDate"
+          type="date"
+          min="1900-01-01"
+          max="2100-12-31"
+          defaultValue={transaction?.dueDate}
+          className={inputClass}
+        />
+      </label>
+      <label className={labelClass}>
+        Categoria
+        {/* A chave limpa a escolha quando o tipo muda. */}
+        <select
+          key={type}
+          name="categoryId"
+          defaultValue={type === transaction?.type ? transaction.categoryId : ""}
+          className={inputClass}
+        >
+          <option value="">Sem categoria</option>
+          {selectable.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={labelClass}>
+        Conta sugerida
+        <select name="defaultAccountId" defaultValue={transaction?.defaultAccountId} className={inputClass}>
+          <option value="">Decidir ao pagar</option>
+          {usable.map((account) => (
+            <option key={account.id} value={account.id}>
+              {account.name}
+              {account.archived ? " (arquivada)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={labelClass}>
+        {type === "INCOME" ? "De quem (opcional)" : "Para quem (opcional)"}
+        <input
+          name="counterparty"
+          maxLength={150}
+          autoComplete="off"
+          defaultValue={transaction?.counterparty}
+          className={inputClass}
+        />
+      </label>
+      <label className={labelClass}>
+        Forma de pagamento
+        <select name="paymentMethod" defaultValue={transaction?.paymentMethod} className={inputClass}>
+          <option value="">Não informada</option>
+          {Object.entries(paymentMethods).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={`${labelClass} sm:col-span-2`}>
+        Descrição (opcional)
+        <textarea
+          name="description"
+          rows={2}
+          maxLength={2000}
+          defaultValue={transaction?.description}
+          className={inputClass}
+        />
+      </label>
+    </>
+  );
+}
+
+/** O que a API recebe. Campo vazio não é enviado, e a API o grava sem valor. */
+export function readTransaction(form: HTMLFormElement): components["schemas"]["TransactionRequest"] {
+  const fields = new FormData(form);
+  const text = (name: string) => String(fields.get(name));
+  const optional = (name: string) => text(name) || undefined;
+  return {
+    type: text("type") as CategoryType,
+    title: text("title"),
+    amount: { value: text("amount"), currency: "BRL" },
+    transactionDate: text("transactionDate"),
+    dueDate: optional("dueDate"),
+    categoryId: optional("categoryId"),
+    defaultAccountId: optional("defaultAccountId"),
+    counterparty: optional("counterparty"),
+    paymentMethod: optional("paymentMethod") as PaymentMethod | undefined,
+    description: optional("description"),
+  };
+}
