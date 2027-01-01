@@ -792,9 +792,8 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 | `idempotency_key` | varchar(255) |
 | `request_hash` | varchar(64) |
 | `response_ref` | uuid? |
-| `status` | varchar(30) |
 
-**Restrições:** UNIQUE(user_id,operation,idempotency_key); payload divergente 409.
+**Restrições:** UNIQUE(user_id,operation,idempotency_key); payload divergente 409; gravado na transação da operação, sem estado intermediário.
 
 ## `event_publications / outbox` — shared
 
