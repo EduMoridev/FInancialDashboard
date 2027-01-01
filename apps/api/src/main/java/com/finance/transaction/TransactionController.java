@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.groups.Default;
@@ -56,8 +57,8 @@ class TransactionController {
     }
 
     @GetMapping("/{id}")
-    TransactionResponse find(@PathVariable UUID id, Principal principal) {
-        return transactions.find(userId(principal), id);
+    TransactionDetails find(@PathVariable UUID id, Principal principal) {
+        return transactions.details(userId(principal), id);
     }
 
     @PatchMapping("/{id}")
@@ -69,6 +70,13 @@ class TransactionController {
     @PostMapping("/{id}/cancel")
     TransactionResponse cancel(@PathVariable UUID id, Principal principal) {
         return transactions.cancel(userId(principal), id);
+    }
+
+    @PostMapping("/{id}/payments")
+    TransactionResponse pay(@PathVariable UUID id,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 255) String key,
+            @Valid @RequestBody PaymentRequest request, Principal principal) {
+        return transactions.pay(userId(principal), id, request, key);
     }
 
     private static UUID userId(Principal principal) {
@@ -83,6 +91,7 @@ class TransactionController {
      * Cadastro e edição enviam todos os campos; o que faltar fica vazio.
      *
      * @param version obrigatória na edição e ignorada no cadastro
+     * @param payment só no cadastro, para o que já foi pago por inteiro
      */
     record TransactionRequest(
             @NotNull CategoryType type,
@@ -95,18 +104,36 @@ class TransactionController {
             @Size(max = 150) @Pattern(regexp = "\\P{Cntrl}*") String counterparty,
             PaymentMethod paymentMethod,
             @Size(max = 2000) @Pattern(regexp = "[\\P{Cntrl}\\r\\n\\t]*") String description,
-            @NotNull(groups = Edition.class) Long version) {
+            @NotNull(groups = Edition.class) Long version,
+            @Null(groups = Edition.class) @Valid FullPayment payment) {
     }
 
+    record FullPayment(@NotNull UUID accountId, @NotNull LocalDate paymentDate) {
+    }
+
+    /** Bem abaixo do limite do banco: assim, alguns valores digitados errado não estouram o saldo de uma conta. */
     record AmountRequest(
-            @NotNull @Pattern(regexp = "\\d{1,16}(\\.\\d{1,2})?") @DecimalMin("0.01") String value,
+            @NotNull @Pattern(regexp = "\\d{1,12}(\\.\\d{1,2})?") @DecimalMin("0.01") String value,
             @NotNull @Pattern(regexp = "[A-Z]{3}") String currency) {
     }
 
+    record PaymentRequest(@NotNull UUID accountId, @NotNull @Valid AmountRequest amount,
+            @NotNull LocalDate paymentDate) {
+    }
+
     record TransactionResponse(@NotNull UUID id, @NotNull CategoryType type, @NotNull String title,
-            @NotNull MoneyResponse amount, @NotNull LocalDate transactionDate, LocalDate dueDate, UUID categoryId,
+            @NotNull MoneyResponse amount, @NotNull MoneyResponse paidAmount, @NotNull MoneyResponse remainingAmount,
+            @NotNull LocalDate transactionDate, LocalDate dueDate, UUID categoryId,
             UUID defaultAccountId, String counterparty, PaymentMethod paymentMethod, String description,
             @NotNull PaymentStatus paymentStatus, @NotNull ScheduleStatus scheduleStatus, @NotNull long version) {
+    }
+
+    /** @param payments todos, inclusive os estornados */
+    record TransactionDetails(@NotNull TransactionResponse transaction, @NotNull List<PaymentResponse> payments) {
+    }
+
+    record PaymentResponse(@NotNull UUID id, @NotNull UUID accountId, @NotNull MoneyResponse amount,
+            @NotNull LocalDate paymentDate, @NotNull boolean reversed) {
     }
 
     record TransactionPage(@NotNull List<TransactionResponse> items, @NotNull int page, @NotNull int size,

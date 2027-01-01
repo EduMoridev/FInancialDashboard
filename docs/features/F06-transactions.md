@@ -4,7 +4,7 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-002, FIN-008, FIN-009, FIN-012, 
 
 **Objetivo:** o proprietário registra receitas e despesas, marca o que foi pago, inteiro ou em partes e por contas diferentes, e vê o saldo das contas mudar só quando o dinheiro se move.
 
-**Situação:** fatia 1 pronta. Ela já segue as escolhas 4 e 5 do fim deste documento, e o cancelamento sem volta da 2. As fatias 2 e 3 esperam a resposta do proprietário.
+**Situação:** fatia 1 na `main` (PR #14) e fatia 2 pronta. Falta a fatia 3.
 
 ## Fatias
 
@@ -25,6 +25,7 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-002, FIN-008, FIN-009, FIN-012, 
 
 **Transação**
 - **Campos:** título (até 150), tipo, valor maior que zero, data, e os opcionais vencimento, categoria, conta sugerida, contraparte (até 150), forma de pagamento e descrição (até 2000).
+- **Valor:** até 999.999.999.999,99. O limite menor que o do banco impede que alguns pagamentos digitados errado estourem o saldo de uma conta.
 - **Moeda:** só BRL. Outra é recusada com 422 até a política de câmbio (P-04).
 - **Categoria:** do mesmo dono e tipo; a chave estrangeira garante os dois. Categoria arquivada só é recusada quando escolhida agora: uma transação antiga com ela continua editável.
 - **Datas:** entre 1900 e 2100. O vencimento pode vir antes da data.
@@ -53,17 +54,23 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 - **Valor:** maior que zero e até o que resta (FIN-002). Acima disso, 422 e nenhum lançamento.
 - **Data:** até hoje, porque o saldo soma todos os lançamentos. E nunca antes da abertura da conta, porque o saldo inicial já inclui o que veio antes.
 - **Conta:** ativa e do mesmo dono. Conta arquivada não aceita pagar, corrigir nem estornar.
+- **Já foi paga:** no cadastro, conta e data do pagamento gravam a transação e o pagamento do valor inteiro juntos.
 - **Lançamento:** despesa debita a categoria e credita a conta; receita debita a conta e credita a categoria. Cada categoria tem a sua conta contábil, criada no primeiro pagamento, e há uma "Sem categoria" por tipo.
 
 **Correção**, sempre com estorno e novo lançamento juntos, ou nada muda:
 - **Data:** o estorno usa a data do lançamento que desfaz; o novo lançamento usa a data correta do pagamento. `posted_at` guarda o dia da correção.
+- **Editar o valor** de algo pago de uma vez corrige o pagamento junto. Com mais de um pagamento, ou com pagamento parcial, o novo valor não pode ficar abaixo do que já foi pago.
 - **Trocar a categoria** de uma transação paga estorna e relança os pagamentos dela.
-- **Aviso:** se a conta teve um ajuste de saldo na data do pagamento ou depois dela, a tela avisa antes de confirmar. O ajuste deixou o saldo igual ao do banco, e mexer no passado muda esse saldo.
+- **Cancelar ou trocar entre receita e despesa:** só sem pagamentos. Antes, é preciso estornar.
+- **Nada mudou:** salvar igual não gera lançamento.
+- **Aviso:** se a conta teve um ajuste de saldo na data do pagamento ou depois dela, a tela avisa. Vale para corrigir, estornar e também para registrar um pagamento antigo: o ajuste deixou o saldo igual ao do banco, e mexer no passado muda esse saldo. A correção confere também a conta e a data antigas, onde entra o estorno.
 - **Estornar** desfaz o pagamento, e a transação volta a ter valor a pagar.
 
 **Exemplo:** despesa de R$ 100,00, paga em 10 de dezembro. Em 5 de janeiro, o valor é corrigido para R$ 80,00. O ledger fica com três lançamentos, todos em 10 de dezembro: R$ 100,00, o estorno de R$ 100,00 e R$ 80,00. O saldo de dezembro passa a contar R$ 80,00.
 
-**Ao mesmo tempo:** pagar, corrigir, estornar, editar e cancelar travam primeiro a transação, depois as contas em ordem de id e só então o ledger. Dois pagamentos juntos não passam do valor devido.
+**Ao mesmo tempo:** pagar, corrigir, estornar, editar e cancelar travam primeiro a transação, depois as contas em ordem de id e só então o ledger. Dois pagamentos juntos não passam do valor devido. O que já foi pago é lido depois da trava, em outra consulta: na mesma, o banco devolveria o total antigo.
+
+**Versão:** a transação tem uma só, e pagar, corrigir e estornar também a mudam. Assim, quem edita em uma aba antiga não corrige um pagamento que não viu.
 
 ## Contrato
 
@@ -71,24 +78,25 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 |---|---|---|
 | `POST /api/v1/transactions` | 1 | 201 com `Location`. Exige `Idempotency-Key`. Na fatia 2, aceita `payment` com conta e data, para o que já foi pago |
 | `GET /api/v1/transactions?page=&size=` | 1 | 200 com `items`, `page`, `size`, `totalElements` e `totalPages`. 25 por página, até 100, da data mais nova para a mais antiga; no mesmo dia, a criada por último vem antes |
-| `GET /api/v1/transactions/{id}` | 1 | 200 com a transação e, na fatia 2, os pagamentos |
+| `GET /api/v1/transactions/{id}` | 1 | 200 com `transaction` e `payments`, inclusive os estornados, lidos no mesmo instante |
 | `PATCH /api/v1/transactions/{id}` | 1 | 200. Exige `version` |
 | `POST /api/v1/transactions/{id}/cancel` | 1 | 200. Repetir não muda nada |
 | `POST /api/v1/transactions/{id}/payments` | 2 | 200 com a transação. Exige `Idempotency-Key` |
-| `PATCH /api/v1/payments/{id}` | 2 | 200 com a transação. Conta, valor e data. Exige `version` |
+| `PATCH /api/v1/payments/{id}` | 2 | 200 com a transação. Conta, valor e data. Exige a `version` da transação |
 | `POST /api/v1/payments/{id}/reverse` | 2 | 200 com a transação. Repetir não muda nada |
 | `GET /api/v1/transactions` com `from`, `to`, `accountId`, `categoryId`, `status` e `q` | 3 | 200. Uma categoria principal inclui as subcategorias |
 
-- **Saída:** além dos campos, `paymentStatus`, `scheduleStatus` e `version`. Na fatia 2, também `paidAmount` e `remainingAmount`, e os estados `PARTIALLY_PAID` e `SETTLED`.
+- **Saída:** além dos campos, `paymentStatus`, `scheduleStatus` e `version`. Na fatia 2, também `paidAmount` e `remainingAmount`, e os estados `PARTIALLY_PAID` e `SETTLED`. A conta passa a mostrar `lastAdjustmentDate`.
 - **Diferença para a API_SPECIFICATION:** `PATCH /payments/{id}` é novo, e `GET /transactions/{id}/payments` não é criado, porque os pagamentos vêm na própria transação.
-- **Erros:** 404 para o que não existe ou é de outro dono; 409 `VERSION_CONFLICT` e `IDEMPOTENCY_KEY_REUSED`; 422 `CURRENCY_NOT_SUPPORTED`, `INVALID_DATE`, `INVALID_CATEGORY`, `INVALID_ACCOUNT`, `ACCOUNT_ARCHIVED`, `INVALID_PAYMENT_DATE`, `PAYMENT_EXCEEDS_REMAINING_AMOUNT`, `AMOUNT_BELOW_PAID`, `TRANSACTION_HAS_PAYMENTS` e `TRANSACTION_CANCELLED`.
+- **Erros:** 404 para o que não existe ou é de outro dono; 409 `VERSION_CONFLICT` e `IDEMPOTENCY_KEY_REUSED`; 422 `CURRENCY_NOT_SUPPORTED`, `INVALID_DATE`, `INVALID_CATEGORY`, `INVALID_ACCOUNT`, `ACCOUNT_ARCHIVED`, `INVALID_PAYMENT_DATE`, `PAYMENT_EXCEEDS_REMAINING_AMOUNT`, `AMOUNT_BELOW_PAID`, `TRANSACTION_HAS_PAYMENTS`, `TRANSACTION_CANCELLED` e `PAYMENT_REVERSED`.
 
 ## Dados
 
 - **V011, fatia 1:** `transactions`, com chave estrangeira `(user_id, category_id, type)` para `categories`. `accounts` ganha `UNIQUE (user_id, id)`, que ainda não existe, para a conta sugerida.
-- **Fatia 2:** `payments`, com a conta do mesmo dono, `journal_entry_id` único e `reversed_at`. Corrigir mantém a linha e troca o lançamento.
+- **V012, fatia 2:** `accounts` ganha `last_adjustment_date`, preenchida com os ajustes que já existem.
+- **V013, fatia 2:** `payments`, com transação, conta e lançamento do mesmo dono, `journal_entry_id` único e `reversed_at`. Corrigir mantém a linha e troca o lançamento.
 - **Só quando usados:** `source`, a origem (com a importação de CSV ou a recorrência; até lá, toda transação é manual), `parent_transaction_id` (fatia 3), `deleted_at` (F08), `fx_snapshot_id` e `settled_amount` (F13) e `recurrence_id` (recorrência).
-- **Módulos:** `transaction` usa `account`, `category` e `ledger`. Os dois primeiros ganham um método público pequeno cada, sem expor os registros da API.
+- **Módulos:** `transaction` usa `account`, `category` e `ledger`. Os dois primeiros expõem métodos públicos pequenos, sem os registros da API. A conta contábil da categoria é achada pelo código `category:<id>`.
 
 ## Critérios de aceitação
 
@@ -106,14 +114,25 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 ## Telas
 
 - **`/transactions`:** lista com título, data, categoria, valor e estado em texto, e o botão de nova transação. Em telas estreitas, cada linha vira um bloco.
-- **`/transactions/{id}`:** dados, quanto falta, pagamentos, edição e cancelamento. Corrigir e estornar pedem confirmação e mostram o efeito no saldo.
+- **`/transactions/{id}`:** dados, quanto falta, pagamentos, edição e cancelamento. Corrigir e estornar pedem confirmação e dizem o efeito no saldo.
+
+## Confirmado pelo proprietário em 2027-01-01
+
+1. **Editar o valor de algo pago de uma vez** corrige o valor e o pagamento juntos. Com mais de um pagamento, o novo valor não pode ficar abaixo do que já foi pago.
+2. **Cancelar** só sem pagamentos: antes, estorne.
+3. **Trocar entre receita e despesa** só sem pagamentos.
+4. **Pagamento no dia da abertura da conta** é aceito: o saldo inicial é o do começo do dia.
 
 ## A confirmar pelo proprietário
 
-1. **Editar o valor de algo pago de uma vez** corrige o valor e o pagamento juntos, como no exemplo. Com mais de um pagamento, o novo valor não pode ficar abaixo do que já foi pago.
-2. **Cancelar** só sem pagamentos: antes, estorne. Se foi paga em parte e o resto não será cobrado, reduza o valor. O cancelamento não tem volta.
-3. **Trocar entre receita e despesa** só sem pagamentos.
-4. **Formas de pagamento:** PIX, dinheiro, débito, boleto, transferência e outra. Cartão de crédito fica para a F10.
-5. **Conta na transação** é só uma sugestão para o pagamento, e não impede arquivar a conta.
-6. **Filtro por conta** mostra o que foi pago por ela, e não a conta sugerida.
-7. **Pagamento no dia da abertura da conta** é aceito: o saldo inicial é o do começo do dia.
+Já no código, sem objeção até aqui:
+
+1. **O cancelamento não tem volta.** Se algo foi pago em parte e o resto não será cobrado, reduza o valor.
+2. **Formas de pagamento:** PIX, dinheiro, débito, boleto, transferência e outra. Cartão de crédito fica para a F10.
+3. **Conta na transação** é só uma sugestão para o pagamento, e não impede arquivar a conta.
+
+Para a fatia 3:
+
+4. **Filtro por conta** mostra o que foi pago ou recebido por ela, e não a conta sugerida. O que ainda não foi pago não aparece nele.
+5. **Valor dos juros e da multa** é digitado, com o que foi cobrado. O cálculo automático fica para depois.
+6. **Pagamento separado:** a despesa de juros ou multa tem o próprio pagamento, e o valor da original não muda.

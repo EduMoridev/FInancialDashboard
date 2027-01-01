@@ -31,6 +31,11 @@ public class Categories {
         return exists("id = ? AND user_id = ? AND type = ? AND archived_at IS NULL", id, userId, type.name());
     }
 
+    public String nameOf(UUID userId, UUID id) {
+        return jdbc.sql("SELECT name FROM categories WHERE user_id = ? AND id = ?").params(userId, id)
+                .query(String.class).single();
+    }
+
     @Transactional(readOnly = true)
     List<CategoryResponse> list(UUID userId) {
         return jdbc.sql(SELECT + "WHERE user_id = ? ORDER BY lower(name), id").params(userId)

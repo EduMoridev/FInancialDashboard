@@ -1097,6 +1097,130 @@
         "tags" : [ "category-controller" ]
       }
     },
+    "/api/v1/payments/{id}" : {
+      "patch" : {
+        "operationId" : "correct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrectPaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "payment-controller" ]
+      }
+    },
+    "/api/v1/payments/{id}/reverse" : {
+      "post" : {
+        "operationId" : "reverse",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "payment-controller" ]
+      }
+    },
     "/api/v1/settings" : {
       "get" : {
         "operationId" : "settings",
@@ -1354,7 +1478,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TransactionResponse"
+                  "$ref" : "#/components/schemas/TransactionDetails"
                 }
               }
             },
@@ -1515,6 +1639,82 @@
         },
         "tags" : [ "transaction-controller" ]
       }
+    },
+    "/api/v1/transactions/{id}/payments" : {
+      "post" : {
+        "operationId" : "pay",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "transaction-controller" ]
+      }
     }
   },
   "components" : {
@@ -1531,6 +1731,10 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "lastAdjustmentDate" : {
+            "type" : "string",
+            "format" : "date"
           },
           "name" : {
             "type" : "string"
@@ -1578,7 +1782,7 @@
           },
           "value" : {
             "type" : "string",
-            "pattern" : "\\d{1,16}(\\.\\d{1,2})?"
+            "pattern" : "\\d{1,12}(\\.\\d{1,2})?"
           }
         },
         "required" : [ "currency", "value" ]
@@ -1610,6 +1814,27 @@
           }
         },
         "required" : [ "archived", "id", "name", "type", "version" ]
+      },
+      "CorrectPaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "$ref" : "#/components/schemas/AmountRequest"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "accountId", "amount", "paymentDate", "version" ]
       },
       "CreateAccountRequest" : {
         "type" : "object",
@@ -1671,6 +1896,20 @@
           }
         },
         "required" : [ "email", "id" ]
+      },
+      "FullPayment" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "accountId", "paymentDate" ]
       },
       "GoogleStatus" : {
         "type" : "object",
@@ -1751,6 +1990,47 @@
         },
         "required" : [ "createdAt", "current", "id", "lastAccessedAt" ]
       },
+      "PaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "$ref" : "#/components/schemas/AmountRequest"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "accountId", "amount", "paymentDate" ]
+      },
+      "PaymentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reversed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "accountId", "amount", "id", "paymentDate", "reversed" ]
+      },
       "ProblemDetail" : {
         "type" : "object",
         "properties" : {
@@ -1810,6 +2090,21 @@
         },
         "required" : [ "idleMinutes" ]
       },
+      "TransactionDetails" : {
+        "type" : "object",
+        "properties" : {
+          "payments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentResponse"
+            }
+          },
+          "transaction" : {
+            "$ref" : "#/components/schemas/TransactionResponse"
+          }
+        },
+        "required" : [ "payments", "transaction" ]
+      },
       "TransactionPage" : {
         "type" : "object",
         "properties" : {
@@ -1868,6 +2163,9 @@
             "type" : "string",
             "format" : "date"
           },
+          "payment" : {
+            "$ref" : "#/components/schemas/FullPayment"
+          },
           "paymentMethod" : {
             "type" : "string",
             "enum" : [ "PIX", "CASH", "DEBIT_CARD", "BOLETO", "BANK_TRANSFER", "OTHER" ]
@@ -1921,13 +2219,19 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "paidAmount" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
+          },
           "paymentMethod" : {
             "type" : "string",
             "enum" : [ "PIX", "CASH", "DEBIT_CARD", "BOLETO", "BANK_TRANSFER", "OTHER" ]
           },
           "paymentStatus" : {
             "type" : "string",
-            "enum" : [ "PENDING", "CANCELLED" ]
+            "enum" : [ "PENDING", "PARTIALLY_PAID", "SETTLED", "CANCELLED" ]
+          },
+          "remainingAmount" : {
+            "$ref" : "#/components/schemas/MoneyResponse"
           },
           "scheduleStatus" : {
             "type" : "string",
@@ -1949,7 +2253,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "amount", "id", "paymentStatus", "scheduleStatus", "title", "transactionDate", "type", "version" ]
+        "required" : [ "amount", "id", "paidAmount", "paymentStatus", "remainingAmount", "scheduleStatus", "title", "transactionDate", "type", "version" ]
       },
       "UpdateAccountRequest" : {
         "type" : "object",

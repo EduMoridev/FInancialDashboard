@@ -95,6 +95,6 @@ class AccountController {
 
     record AccountResponse(@NotNull UUID id, @NotNull String name, @NotNull AccountType type,
             @NotNull MoneyResponse balance, @NotNull MoneyResponse openingBalance, @NotNull LocalDate openingDate,
-            @NotNull long version, @NotNull boolean archived) {
+            @NotNull long version, @NotNull boolean archived, LocalDate lastAdjustmentDate) {
     }
 }

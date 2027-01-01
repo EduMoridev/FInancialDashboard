@@ -1,5 +1,5 @@
 package com.finance.transaction;
 
 enum PaymentStatus {
-    PENDING, CANCELLED
+    PENDING, PARTIALLY_PAID, SETTLED, CANCELLED
 }

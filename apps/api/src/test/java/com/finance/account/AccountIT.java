@@ -180,13 +180,15 @@ class AccountIT {
             -5,     CREDIT 105.00 account, DEBIT 105.00 balance-adjustments
             """)
     void adjustingPostsOnlyTheDifference(String balance, String account, String equity) throws Exception {
-        String id = id(open("key", body("Conta", "BRL", "100.00", "2026-12-03")));
+        String id = id(open("key", body("Conta", "BRL", "100.00", "2026-12-03"))
+                .andExpect(jsonPath("$.lastAdjustmentDate").isEmpty()));
+        String today = LocalDate.now(ZoneId.of("America/Sao_Paulo")).toString();
 
         adjust(id, "adjust", balance).andExpect(status().isOk())
                 .andExpect(jsonPath("$.balance.value").value(Money.brl(balance).value().toPlainString()))
-                .andExpect(jsonPath("$.openingBalance.value").value("100.00"));
+                .andExpect(jsonPath("$.openingBalance.value").value("100.00"))
+                .andExpect(jsonPath("$.lastAdjustmentDate").value(today)).andExpect(jsonPath("$.version").value(0));
 
-        String today = LocalDate.now(ZoneId.of("America/Sao_Paulo")).toString();
         assertThat(postings()).hasSize(4).contains(today + " " + account + ":" + id, today + " " + equity);
         assertThat(jdbc.sql("SELECT memo FROM journal_entries WHERE user_id = ? AND source_type = 'ACCOUNT_ADJUSTMENT'")
                 .params(owner).query(String.class).single()).isEqualTo("Conferido com o extrato");

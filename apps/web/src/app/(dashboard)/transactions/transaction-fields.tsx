@@ -3,14 +3,18 @@
 import { useState } from "react";
 import { inputClass } from "@/components/ui/classes";
 import type { components } from "@/lib/api/schema";
+import { AdjustmentWarning } from "./adjustment-warning";
 import { categoryTypes, type Category, type CategoryType } from "../categories/category-types";
-import { categoryLabel, paymentMethods, type PaymentMethod, type Transaction } from "./transaction-labels";
+import { categoryLabel, paymentMethods, type Account, type PaymentMethod, type Transaction } from "./transaction-labels";
 
-export type Options = { categories: Category[]; accounts: components["schemas"]["AccountResponse"][] };
+export type Options = { categories: Category[]; accounts: Account[] };
+
+/** O maior valor que a API aceita. */
+export const largestAmount = "999999999999.99";
 
 const labelClass = "flex min-w-0 flex-col gap-1 text-sm";
 
-/** Campos do cadastro e da edição. */
+/** Campos do cadastro e da edição. No cadastro, `date` é hoje, e dá para registrar o que já foi pago. */
 export function TransactionFields({
   transaction,
   date,
@@ -18,6 +22,9 @@ export function TransactionFields({
   accounts,
 }: Options & { transaction?: Transaction; date: string }) {
   const [type, setType] = useState<CategoryType>(transaction?.type ?? "EXPENSE");
+  const [accountId, setAccountId] = useState(transaction?.defaultAccountId ?? "");
+  const [paidOn, setPaidOn] = useState<string>();
+  const income = type === "INCOME";
   // O que foi arquivado depois continua na lista da transação que já o usa, senão salvar apagaria a escolha.
   const selectable = categories
     .filter((category) => category.type === type && (!category.archived || category.id === transaction?.categoryId))
@@ -27,6 +34,7 @@ export function TransactionFields({
     }))
     .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
   const usable = accounts.filter((account) => !account.archived || account.id === transaction?.defaultAccountId);
+  const account = accounts.find((other) => other.id === accountId);
 
   return (
     <>
@@ -52,6 +60,7 @@ export function TransactionFields({
           type="number"
           step="0.01"
           min="0.01"
+          max={largestAmount}
           required
           defaultValue={transaction?.amount.value}
           className={inputClass}
@@ -109,9 +118,15 @@ export function TransactionFields({
         </select>
       </label>
       <label className={labelClass}>
-        Conta sugerida
-        <select name="defaultAccountId" defaultValue={transaction?.defaultAccountId} className={inputClass}>
-          <option value="">Decidir ao pagar</option>
+        {paidOn === undefined ? "Conta sugerida" : income ? "Conta que recebeu" : "Conta que pagou"}
+        <select
+          name="defaultAccountId"
+          value={accountId}
+          onChange={(event) => setAccountId(event.target.value)}
+          required={paidOn !== undefined}
+          className={inputClass}
+        >
+          <option value="">{paidOn === undefined ? "Decidir depois" : "Escolha a conta"}</option>
           {usable.map((account) => (
             <option key={account.id} value={account.id}>
               {account.name}
@@ -121,7 +136,7 @@ export function TransactionFields({
         </select>
       </label>
       <label className={labelClass}>
-        {type === "INCOME" ? "De quem (opcional)" : "Para quem (opcional)"}
+        {income ? "De quem (opcional)" : "Para quem (opcional)"}
         <input
           name="counterparty"
           maxLength={150}
@@ -151,6 +166,38 @@ export function TransactionFields({
           className={inputClass}
         />
       </label>
+      {!transaction && usable.length > 0 && (
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={paidOn !== undefined}
+            onChange={(event) => {
+              const chosen = String(new FormData(event.target.form!).get("transactionDate"));
+              setPaidOn(event.target.checked ? (chosen && chosen < date ? chosen : date) : undefined);
+            }}
+            className="size-5 accent-accent"
+          />
+          {income ? "Já foi recebida" : "Já foi paga"}
+        </label>
+      )}
+      {paidOn !== undefined && (
+        <>
+          <label className={labelClass}>
+            {income ? "Recebida em" : "Paga em"}
+            <input
+              name="paymentDate"
+              type="date"
+              required
+              min={account?.openingDate}
+              max={date}
+              value={paidOn}
+              onChange={(event) => setPaidOn(event.target.value)}
+              className={inputClass}
+            />
+          </label>
+          <AdjustmentWarning account={account} date={paidOn} />
+        </>
+      )}
     </>
   );
 }
@@ -171,5 +218,8 @@ export function readTransaction(form: HTMLFormElement): components["schemas"]["T
     counterparty: optional("counterparty"),
     paymentMethod: optional("paymentMethod") as PaymentMethod | undefined,
     description: optional("description"),
+    payment: fields.get("paymentDate")
+      ? { accountId: text("defaultAccountId"), paymentDate: text("paymentDate") }
+      : undefined,
   };
 }

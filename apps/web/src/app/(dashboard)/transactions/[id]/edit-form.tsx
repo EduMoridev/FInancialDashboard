@@ -1,32 +1,28 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { secondaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
+import { formatDate } from "@/lib/format";
 import { useSubmission } from "@/lib/use-submission";
+import { AdjustmentWarning } from "../adjustment-warning";
 import { readTransaction, TransactionFields, type Options } from "../transaction-fields";
-import type { Transaction } from "../transaction-labels";
+import { changedElsewhere, type Payment, type Transaction } from "../transaction-labels";
 
-export function EditForm({ transaction, ...options }: Options & { transaction: Transaction }) {
-  // A versão acompanha os campos, e não a página: uma atualização da página não pode liberar texto antigo.
-  const [version, setVersion] = useState(transaction.version);
+/** @param paidAtOnce o pagamento único que quitou a transação e acompanha o valor dela */
+export function EditForm({
+  transaction,
+  paidAtOnce,
+  ...options
+}: Options & { transaction: Transaction; paidAtOnce?: Payment }) {
   const { pending, submit, message } = useSubmission();
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const body = { ...readTransaction(event.currentTarget), version };
+    const body = { ...readTransaction(event.currentTarget), version: transaction.version };
     await submit(
-      async () => {
-        const result = await api.PATCH("/api/v1/transactions/{id}", {
-          params: { path: { id: transaction.id } },
-          body,
-        });
-        if (result.data) {
-          setVersion(result.data.version);
-        }
-        return result;
-      },
-      { 200: "Transação atualizada." },
+      () => api.PATCH("/api/v1/transactions/{id}", { params: { path: { id: transaction.id } }, body }),
+      { 200: "Transação atualizada.", 409: changedElsewhere },
     );
   }
 
@@ -35,7 +31,25 @@ export function EditForm({ transaction, ...options }: Options & { transaction: T
       <details className="mt-4">
         <summary className={`${secondaryButtonClass} cursor-pointer`}>Editar…</summary>
         <form onSubmit={save} className="mt-4 grid gap-4 sm:grid-cols-2">
-          <TransactionFields transaction={transaction} date={transaction.transactionDate} {...options} />
+          {/* A chave troca os campos junto com a versão: texto antigo nunca é salvo por cima de uma mudança. */}
+          <TransactionFields
+            key={transaction.version}
+            transaction={transaction}
+            date={transaction.transactionDate}
+            {...options}
+          />
+          {paidAtOnce && (
+            <div className="text-sm sm:col-span-2">
+              <p className="text-muted">
+                Se o valor mudar, o {transaction.type === "INCOME" ? "recebimento" : "pagamento"} de{" "}
+                {formatDate(paidAtOnce.paymentDate)} é corrigido junto, na mesma data.
+              </p>
+              <AdjustmentWarning
+                account={options.accounts.find((account) => account.id === paidAtOnce.accountId)}
+                date={paidAtOnce.paymentDate}
+              />
+            </div>
+          )}
           <button
             type="submit"
             disabled={pending}
