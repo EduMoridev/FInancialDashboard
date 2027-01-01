@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { secondaryButtonClass } from "@/components/ui/classes";
+import { linkClass, secondaryButtonClass } from "@/components/ui/classes";
 import { serverApi } from "@/lib/api/server";
 import { AuthPage } from "../auth-page";
 import { LoginForm } from "./login-form";
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthPage title="Entrar">
       {google === "failed" && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger">
           Não foi possível entrar com o Google. Na primeira vez, entre com a senha e vincule a conta em Configurações.
         </p>
       )}
@@ -47,12 +47,12 @@ async function OtherOptions() {
     <>
       {/* Link comum: o endereço é da API e precisa de navegação completa. */}
       {google?.data?.enabled && (
-        <a href="/oauth2/authorization/google" className={`${secondaryButtonClass} text-center`}>
+        <a href="/oauth2/authorization/google" className={secondaryButtonClass}>
           Entrar com Google
         </a>
       )}
       {recovery?.data?.enabled && (
-        <Link href="/forgot-password" className="text-center text-sm underline underline-offset-4">
+        <Link href="/forgot-password" className={`${linkClass} justify-center`}>
           Esqueci minha senha
         </Link>
       )}

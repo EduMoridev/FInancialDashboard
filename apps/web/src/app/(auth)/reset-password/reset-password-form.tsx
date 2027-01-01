@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { inputClass, primaryButtonClass } from "@/components/ui/classes";
+import { inputClass, linkClass, primaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
 import { offline, serverUnavailable } from "@/lib/api/login";
 
@@ -42,7 +42,7 @@ export function ResetPasswordForm() {
     return (
       <>
         <p role="alert">Este link não vale mais: ele expirou, já foi usado ou foi substituído por um mais novo.</p>
-        <Link href="/forgot-password" className="text-sm underline underline-offset-4">
+        <Link href="/forgot-password" className={linkClass}>
           Pedir outro link
         </Link>
       </>
@@ -63,9 +63,9 @@ export function ResetPasswordForm() {
           className={inputClass}
         />
       </label>
-      <p className="text-sm text-neutral-600">Todas as sessões abertas serão encerradas.</p>
+      <p className="text-sm text-muted">Todas as sessões abertas serão encerradas.</p>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
