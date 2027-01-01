@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- F05: categorias e subcategorias de receita e despesa, com nome único entre as ativas, sem ciclos, arquivo no lugar de exclusão e tela `/categories`.
 - F04, fatia 2: ajuste de saldo por lançamento identificado, edição de nome e tipo, arquivo só com saldo zero e recusa, no PostgreSQL, de lançamento em conta arquivada.
 - F04, fatia 1: contas corrente, poupança e investimento com saldo inicial datado, saldo calculado pelo ledger, alerta de saldo negativo e tela `/accounts`.
 - Tema escuro do protótipo em todas as telas, com fontes Inter e Space Grotesk servidas pelo próprio site, controles de 44 px e página 404 própria.
