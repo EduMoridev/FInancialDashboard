@@ -14,7 +14,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -40,6 +44,16 @@ class Payments {
         this.categories = categories;
     }
 
+    UUID transactionOf(UUID userId, UUID id) {
+        return jdbc.sql("SELECT transaction_id FROM payments WHERE user_id = ? AND id = ?").params(userId, id)
+                .query(UUID.class).optional().orElseThrow(
+                        () -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Pagamento não encontrado."));
+    }
+
+    List<Payment> active(UUID transactionId) {
+        return list(transactionId).stream().filter(payment -> !payment.reversed()).toList();
+    }
+
     /** Todos, inclusive os estornados. */
     List<Payment> list(UUID transactionId) {
         return jdbc.sql("""
@@ -59,6 +73,32 @@ class Payments {
                 """).params(id, target.userId(), target.transactionId(), accountId, entry, amount,
                         Money.BRL.getCurrencyCode(), date).update();
         return id;
+    }
+
+    /** Estorna o lançamento de cada pagamento, na data dele, e grava no lugar o que o pagamento passa a ser. */
+    void replace(Target target, List<Payment> before, UnaryOperator<Payment> change) {
+        List<Payment> after = before.stream().map(change).toList();
+        Map<UUID, PaymentAccount> locked = accounts.lockForPayment(target.userId(),
+                Stream.concat(before.stream(), after.stream()).map(Payment::accountId).collect(Collectors.toSet()));
+        for (int i = 0; i < before.size(); i++) {
+            Payment payment = after.get(i);
+            ledger.reverse(target.userId(), payment.journalEntryId(), before.get(i).paymentDate());
+            UUID entry = post(target, locked.get(payment.accountId()), payment.id(), payment.amount(),
+                    payment.paymentDate());
+            jdbc.sql("""
+                    UPDATE payments SET account_id = ?, amount = ?, payment_date = ?, journal_entry_id = ?,
+                        updated_at = now()
+                    WHERE id = ?
+                    """).params(payment.accountId(), payment.amount(), payment.paymentDate(), entry, payment.id())
+                    .update();
+        }
+    }
+
+    void reverse(UUID userId, Payment payment) {
+        accounts.lockForPayment(userId, List.of(payment.accountId()));
+        ledger.reverse(userId, payment.journalEntryId(), payment.paymentDate());
+        jdbc.sql("UPDATE payments SET reversed_at = now(), updated_at = now() WHERE id = ?").params(payment.id())
+                .update();
     }
 
     /** Despesa debita a categoria e credita a conta; receita faz o contrário. */
@@ -91,5 +131,14 @@ class Payments {
 
     record Payment(UUID id, UUID accountId, UUID journalEntryId, BigDecimal amount, LocalDate paymentDate,
             boolean reversed) {
+
+        Payment with(UUID accountId, BigDecimal amount, LocalDate paymentDate) {
+            return new Payment(id, accountId, journalEntryId, amount, paymentDate, reversed);
+        }
+
+        boolean sameAs(Payment other) {
+            return accountId.equals(other.accountId) && amount.compareTo(other.amount) == 0
+                    && paymentDate.equals(other.paymentDate);
+        }
     }
 }

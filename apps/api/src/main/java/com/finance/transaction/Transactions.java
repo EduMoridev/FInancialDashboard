@@ -7,6 +7,8 @@ import com.finance.shared.ApiException;
 import com.finance.shared.Idempotency;
 import com.finance.shared.Money;
 import com.finance.shared.MoneyResponse;
+import com.finance.transaction.PaymentController.CorrectPaymentRequest;
+import com.finance.transaction.Payments.Payment;
 import com.finance.transaction.Payments.Target;
 import com.finance.transaction.TransactionController.AmountRequest;
 import com.finance.transaction.TransactionController.PaymentRequest;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -117,7 +120,7 @@ class Transactions {
             }
             BigDecimal amount = amount(request.amount());
             if (amount.compareTo(current.amount().subtract(current.paid())) > 0) {
-                throw refused("PAYMENT_EXCEEDS_REMAINING_AMOUNT", "O pagamento é maior que o valor que falta.");
+                throw exceedsRemaining();
             }
             touch(userId, id);
             return payments.pay(new Target(userId, id, current.type(), current.categoryId()), request.accountId(),
@@ -132,11 +135,19 @@ class Transactions {
         if (current.paymentStatus() == PaymentStatus.CANCELLED) {
             throw cancelled();
         }
-        if (current.version() != request.version()) {
-            throw new ApiException(HttpStatus.CONFLICT, "VERSION_CONFLICT",
-                    "A transação mudou depois que esta página foi aberta. Recarregue antes de salvar.");
-        }
+        checkVersion(current, request.version());
         check(request);
+        List<Payment> paid = payments.active(id);
+        if (!paid.isEmpty() && current.type() != request.type()) {
+            throw refused("TRANSACTION_HAS_PAYMENTS",
+                    "Estorne os pagamentos antes de trocar entre receita e despesa.");
+        }
+        BigDecimal amount = amount(request.amount());
+        // Paga de uma vez: o pagamento acompanha o novo valor.
+        boolean paidAtOnce = paid.size() == 1 && current.paymentStatus() == PaymentStatus.SETTLED;
+        if (!paidAtOnce && amount.compareTo(current.paid()) < 0) {
+            throw refused("AMOUNT_BELOW_PAID", "O valor não pode ficar abaixo do que já foi pago.");
+        }
         // Categoria ou conta arquivada depois do cadastro não impede corrigir o resto.
         if (current.type() != request.type() || !Objects.equals(current.categoryId(), request.categoryId())) {
             checkCategory(userId, request);
@@ -150,6 +161,41 @@ class Transactions {
                     description = ?, version = version + 1, updated_at = now()
                 WHERE user_id = ? AND id = ?
                 """, userId, id, request);
+        boolean moved = !Objects.equals(current.categoryId(), request.categoryId());
+        if (!paid.isEmpty() && (moved || paidAtOnce && amount.compareTo(current.amount()) != 0)) {
+            payments.replace(new Target(userId, id, request.type(), request.categoryId()), paid, payment ->
+                    paidAtOnce ? payment.with(payment.accountId(), amount, payment.paymentDate()) : payment);
+        }
+        return find(userId, id);
+    }
+
+    @Transactional
+    TransactionResponse correctPayment(UUID userId, UUID paymentId, CorrectPaymentRequest request) {
+        UUID id = payments.transactionOf(userId, paymentId);
+        Row current = lock(userId, id);
+        checkVersion(current, request.version());
+        Payment before = activePayment(id, paymentId).orElseThrow(
+                () -> refused("PAYMENT_REVERSED", "Este pagamento foi estornado e não aceita mudanças."));
+        Payment after = before.with(request.accountId(), amount(request.amount()), request.paymentDate());
+        if (after.amount().subtract(before.amount()).compareTo(current.amount().subtract(current.paid())) > 0) {
+            throw exceedsRemaining();
+        }
+        if (!after.sameAs(before)) {
+            payments.replace(new Target(userId, id, current.type(), current.categoryId()), List.of(before),
+                    payment -> after);
+            touch(userId, id);
+        }
+        return find(userId, id);
+    }
+
+    @Transactional
+    TransactionResponse reversePayment(UUID userId, UUID paymentId) {
+        UUID id = payments.transactionOf(userId, paymentId);
+        lock(userId, id);
+        activePayment(id, paymentId).ifPresent(payment -> {
+            payments.reverse(userId, payment);
+            touch(userId, id);
+        });
         return find(userId, id);
     }
 
@@ -165,6 +211,17 @@ class Transactions {
             touch(userId, id);
         }
         return find(userId, id);
+    }
+
+    private Optional<Payment> activePayment(UUID id, UUID paymentId) {
+        return payments.active(id).stream().filter(payment -> payment.id().equals(paymentId)).findFirst();
+    }
+
+    private static void checkVersion(Row current, long version) {
+        if (current.version() != version) {
+            throw new ApiException(HttpStatus.CONFLICT, "VERSION_CONFLICT",
+                    "A transação mudou depois que esta página foi aberta. Recarregue antes de salvar.");
+        }
     }
 
     private static void check(TransactionRequest request) {
@@ -225,6 +282,10 @@ class Transactions {
     private Row read(UUID userId, UUID id) {
         return jdbc.sql(SELECT + "WHERE user_id = ? AND id = ?").params(userId, id).query(Row.class).optional()
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Transação não encontrada."));
+    }
+
+    private static ApiException exceedsRemaining() {
+        return refused("PAYMENT_EXCEEDS_REMAINING_AMOUNT", "O pagamento é maior que o valor que falta.");
     }
 
     private static ApiException cancelled() {
