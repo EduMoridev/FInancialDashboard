@@ -17,7 +17,8 @@ A feature atual é a **F05 — Categorias**: categorias e subcategorias de recei
 | F03 Ledger | Concluída e na `main` (PR #9) |
 | F04 Contas | Concluída e na `main` (PRs #10 e #12) |
 | Tema escuro do protótipo | Na `main` (PR #11) |
-| F05 Categorias | Pronta na branch local `feat/f05-categories`, sem PR |
+| F05 Categorias | [PR #13](https://github.com/EduMoridev/FInancialDashboard/pull/13), com o CI verde, aguardando merge |
+| F06 Transações | Só a especificação, na branch local `feat/f06-transactions`, que parte da F05 |
 
 Testes: 25 unitários e 114 de integração na API; 42 no frontend e 16 cenários no navegador.
 
@@ -33,13 +34,14 @@ As entregas anteriores estão na aba **Files changed** dos PRs #10, #11 e #12.
 
 ## Arquivos que estamos mexendo
 
-Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o módulo `transaction`: receitas, despesas e pagamentos.
+Só documentos: a [especificação da F06](features/F06-transactions.md). Nenhum código da F06 foi escrito. A fatia 1 cria o módulo `transaction` na API, a migração `V011` e a tela `/transactions`.
 
 ## Próximo passo
 
-1. Abrir o PR da F05 e, com o CI verde, integrar com **Rebase and merge**.
-2. O proprietário responde às escolhas em "A confirmar", no fim das especificações da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md).
-3. Com a F05 na `main`, marcá-la como concluída no backlog e especificar a F06 (transações) em branch nova, a partir de `origin/main` atualizada. Antes, ler a P-05 em [OPEN_ITEMS](product/OPEN_ITEMS.md): ela trata das datas de correções retroativas.
+1. O proprietário integra o PR #13 e responde às escolhas em "A confirmar" da [F06](features/F06-transactions.md). As da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md) também estão em aberto.
+2. Com a F05 na `main` e o CI verde, marcá-la como concluída no backlog.
+3. Se o merge tiver recriado os commits da F05, mover a branch antes do primeiro envio: `git rebase --onto origin/main feat/f05-categories feat/f06-transactions`.
+4. Implementar a fatia 1 da F06: registrar transações, sem efeito no ledger.
 
 ## O que evitar
 
@@ -75,7 +77,7 @@ Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o mód
 ## O que ler antes de continuar
 
 1. [AGENTS.md](../AGENTS.md) e [CONTRIBUTING.md](../CONTRIBUTING.md): regras de trabalho.
-2. [F05-categories.md](features/F05-categories.md) e [F04-accounts.md](features/F04-accounts.md): regras, contratos e as escolhas a confirmar.
+2. [F06-transactions.md](features/F06-transactions.md), [F05-categories.md](features/F05-categories.md) e [F04-accounts.md](features/F04-accounts.md): regras, contratos e as escolhas a confirmar.
 3. [BUSINESS_RULES.md](business/BUSINESS_RULES.md): FIN-001, FIN-010 e FIN-014.
 4. [F03-ledger.md](features/F03-ledger.md): como o ledger e a idempotência funcionam.
 5. [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md): cores e fontes do protótipo.

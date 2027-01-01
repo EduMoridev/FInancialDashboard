@@ -104,7 +104,7 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** DTO completo, datas, pagamentos independentes, filtros, estados e edição segura.
 
 **Tarefas**
-- [ ] F06-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
+- [ ] F06-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F06-transactions.md), com escolhas a confirmar.
 - [ ] F06-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
 - [ ] F06-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
 - [ ] F06-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
