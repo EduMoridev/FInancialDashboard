@@ -15,8 +15,6 @@ Projeto de gestão financeira pessoal. Leia README e registro de decisões antes
 
 ## Referências por tarefa
 
-A pasta `docs/` é local e fica fora do Git por decisão do proprietário: não a adicione com `git add -f`. Antes de ir para um commit que ainda a contém, como uma `main` antiga, copie a pasta: o Git sobrescreve arquivos ignorados sem avisar. Ela não existe em outro clone ou worktree; leia a do checkout principal.
-
 - Financeiro: docs/business/BUSINESS_RULES.md, docs/database/, docs/testing/ACCEPTANCE_CRITERIA.md.
 - Frontend: docs/design/, apps/web/AGENTS.md.
 - Backend: docs/architecture/, docs/api/, apps/api/AGENTS.md.
