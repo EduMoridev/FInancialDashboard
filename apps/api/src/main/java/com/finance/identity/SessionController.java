@@ -1,6 +1,7 @@
 package com.finance.identity;
 
 import com.finance.shared.ApiException;
+import com.finance.shared.Sha256;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotNull;

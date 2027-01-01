@@ -1,6 +1,7 @@
 package com.finance.identity;
 
 import com.finance.shared.ApiException;
+import com.finance.shared.Sha256;
 import java.util.Base64;
 import java.util.UUID;
 import org.slf4j.Logger;
