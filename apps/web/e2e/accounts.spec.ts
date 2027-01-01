@@ -62,3 +62,67 @@ test("a tela é acessível e cabe em 360 px", async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("ajusta, edita e arquiva uma conta", async ({ page }) => {
+  await open(page, "Conta a encerrar", "Conta corrente", "100.00");
+  await page.getByRole("link", { name: "Conta a encerrar" }).click();
+  await expect(page.getByText("Só é possível arquivar uma conta com saldo zero.")).toBeVisible();
+
+  // A API grava o ajuste, mas o navegador não recebe a resposta.
+  await page.route("**/adjustments", async (route) => {
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
+  await page.getByLabel("Saldo real (R$)").fill("0");
+  await page.getByLabel("Motivo").fill("Conta encerrada no banco");
+  await page.getByRole("button", { name: "Ajustar saldo" }).click();
+  await expect(page.getByText("Sem conexão.")).toBeVisible();
+  await page.getByRole("button", { name: "Ajustar saldo" }).click();
+  await expect(page.getByText("Saldo ajustado.")).toBeVisible();
+  await expect(page.getByText("R$ 0,00", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Nome").fill("Conta encerrada");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("heading", { name: "Conta encerrada" })).toBeVisible();
+
+  await page.getByText("Arquivar…").click();
+  await page.getByRole("button", { name: "Arquivar definitivamente" }).click();
+  await expect(page.getByText("Conta arquivada. O histórico continua guardado")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ajustar saldo" })).toBeHidden();
+
+  await page.getByRole("link", { name: "Voltar para Contas" }).click();
+  await expect(page.getByRole("list", { name: "Contas arquivadas" })).toContainText("Conta encerrada");
+  await expect(accounts(page).filter({ hasText: "Conta encerrada" })).toHaveCount(0);
+});
+
+test("salvar em uma aba antiga não apaga a mudança da outra", async ({ page, context }) => {
+  await open(page, "Conta em duas abas", "Poupança", "10");
+  await page.getByRole("link", { name: "Conta em duas abas" }).click();
+  await expect(page.getByLabel("Nome")).toHaveValue("Conta em duas abas");
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByLabel("Nome").fill("Nome da segunda aba");
+  await other.getByRole("button", { name: "Salvar" }).click();
+  await expect(other.getByText("Conta atualizada.")).toBeVisible();
+
+  await page.getByLabel("Nome").fill("Nome da primeira aba");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Recarregue antes de salvar.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Nome")).toHaveValue("Nome da segunda aba");
+});
+
+test("a tela da conta é acessível e cabe em 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole("link", { name: "Investimento fictício com um nome bem comprido" }).click();
+  await expect(page.getByText("R$ 9.999.999.999.999.999,99", { exact: true })).toBeVisible();
+
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  for (const control of await page.locator("main button, main summary, main input, main select").all()) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.goto("/accounts/endereco-invalido");
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+});
