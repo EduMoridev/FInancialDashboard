@@ -1,6 +1,6 @@
 # Financial Dashboard
 
-> Nome provisório do projeto. Especificação v1.0 — 2026-12-03. Estado: identidade (F02) e ledger (F03) implementados; contas (F04) em andamento.
+> Nome provisório do projeto. Especificação v1.0 — 2026-12-03. Estado: identidade (F02), ledger (F03) e contas (F04) implementados; categorias (F05) em andamento.
 
 Sistema privado de gestão financeira pessoal, web e PWA online, com Next.js e Java/Spring Boot. O produto reúne contas, receitas, despesas, cartões, planejamento, dívidas, investimentos patrimoniais, projeções, relatórios e alertas. A arquitetura é preparada para múltiplos proprietários no futuro, sem cadastro público nesta versão.
 

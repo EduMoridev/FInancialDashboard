@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { inputClass, primaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
+import { useSubmission } from "@/lib/use-submission";
 import { accountTypes, type AccountType } from "./account-types";
-import { useSubmission } from "./use-submission";
 
 const labelClass = "flex flex-col gap-1 text-sm";
 

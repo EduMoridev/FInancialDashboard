@@ -6,7 +6,7 @@ Atualizado em 2027-01-01. Este arquivo diz onde retomar; as regras continuam nos
 
 Um sistema pessoal de gestão financeira: Next.js em `apps/web`, Java com Spring Boot em `apps/api` e PostgreSQL. Uma feature por vez, na ordem do [BACKLOG](roadmap/BACKLOG.md).
 
-A feature atual é a **F04 — Contas**: cadastrar contas corrente, poupança e investimento, com saldo calculado pelo ledger.
+A feature atual é a **F05 — Categorias**: categorias e subcategorias de receita e despesa, para classificar os lançamentos a partir da F06.
 
 ## Onde paramos
 
@@ -15,39 +15,31 @@ A feature atual é a **F04 — Contas**: cadastrar contas corrente, poupança e 
 | F01 Fundação | Concluída |
 | F02 Login e sessões | Concluída. Falta testar Google e Gmail com credenciais reais, antes do primeiro deploy |
 | F03 Ledger | Concluída e na `main` (PR #9) |
-| F04 Contas, fatia 1 | Na `main` ([PR #10](https://github.com/EduMoridev/FInancialDashboard/pull/10)) |
-| Tema escuro do protótipo | Na `main` ([PR #11](https://github.com/EduMoridev/FInancialDashboard/pull/11)) |
-| F04 Contas, fatia 2 | [PR #12](https://github.com/EduMoridev/FInancialDashboard/pull/12), aguardando revisão e merge |
+| F04 Contas | Concluída e na `main` (PRs #10 e #12) |
+| Tema escuro do protótipo | Na `main` (PR #11) |
+| F05 Categorias | Pronta na branch local `feat/f05-categories`, sem PR |
 
-Testes: 25 unitários e 98 de integração na API; 38 no frontend e 13 cenários no navegador.
+Testes: 25 unitários e 114 de integração na API; 42 no frontend e 16 cenários no navegador.
 
 ## Arquivos que mexemos
 
-**Na F04, fatia 2:**
-- API: `Accounts.java`, `AccountController.java`, `Ledger.java`, `AccountIT.java` e a migração `V009`
-- Frontend, na pasta `accounts/`: a tela `[id]/`, `use-submission.tsx` (envio comum dos formulários) e `balance.tsx`
-- `src/lib/api/server.ts`: endereço sem dados leva à página 404
+**Na F05:**
+- API: o módulo `category` (`Categories.java`, `CategoryController.java`), `CategoryIT.java` e a migração `V010`
+- Frontend: a pasta `categories/` e os links em `layout.tsx` e `page.tsx` de `(dashboard)`
+- `src/lib/use-submission.tsx`: o envio comum dos formulários saiu da pasta `accounts/`
+- `e2e/categories.spec.ts`
 
-**No tema escuro**, tudo em `apps/web`:
-- `src/app/globals.css`: cores e fontes do tema
-- `src/app/layout.tsx`: carrega as fontes
-- `src/components/ui/classes.ts`: botão, campo, link e painel
-- `src/app/not-found.tsx` (novo): página 404
-- `src/app/(dashboard)/layout.tsx` e `src/app/(auth)/auth-page.tsx`: molduras das telas
-- As demais telas só trocaram cores fixas por cores do tema
-- `e2e/identity.spec.ts`: confere também a página inicial e os 44 px do topo
-
-**Na F04, fatia 1:** lista completa no [PR #10](https://github.com/EduMoridev/FInancialDashboard/pull/10/files). O centro é `Accounts.java`, `Ledger.java`, a migração `V008` e a pasta `accounts/` do frontend.
+As entregas anteriores estão na aba **Files changed** dos PRs #10, #11 e #12.
 
 ## Arquivos que estamos mexendo
 
-Nenhum: não há alteração pela metade. A próxima feature, a F05, cria o módulo `category` na API e a tela dela.
+Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o módulo `transaction`: receitas, despesas e pagamentos.
 
 ## Próximo passo
 
-1. Integrar o PR #12 com o CI verde e **Rebase and merge**.
-2. O proprietário responde às escolhas em "A confirmar", no fim da [especificação da F04](features/F04-accounts.md).
-3. Com a fatia 2 na `main`, marcar a F04 como concluída no backlog e começar a F05 (categorias) em branch nova, a partir de `origin/main` atualizada. A `main` local está atrasada.
+1. Abrir o PR da F05 e, com o CI verde, integrar com **Rebase and merge**.
+2. O proprietário responde às escolhas em "A confirmar", no fim das especificações da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md).
+3. Com a F05 na `main`, marcá-la como concluída no backlog e especificar a F06 (transações) em branch nova, a partir de `origin/main` atualizada. Antes, ler a P-05 em [OPEN_ITEMS](product/OPEN_ITEMS.md): ela trata das datas de correções retroativas.
 
 ## O que evitar
 
@@ -58,12 +50,15 @@ Nenhum: não há alteração pela metade. A próxima feature, a F05, cria o mód
 - Usar `float`, `double` ou `Number()` com dinheiro. É `Money` no Java e texto na API e no navegador.
 - Aceitar outra moeda antes da política de câmbio (P-04).
 - Conferir se a conta está ativa sem travar a linha dela antes. O motivo está na especificação da F04.
+- Classificar um lançamento com categoria arquivada ou de outro tipo. A F06 precisa conferir isso ao gravar.
 - Criar a chave de idempotência dentro do envio do formulário. Ela nasce com o formulário e só muda depois do sucesso ou do erro 409.
 
 **Testes**
 - Usar `csrf()` do Spring Security Test: ele quebra os testes das outras classes. Envie cookie e cabeçalho, como no `AccountIT`.
 - Rodar `typecheck` junto com `build`, ou `lint` junto com `e2e`: um apaga arquivos que o outro está lendo.
 - Medir ou capturar a tela antes de ela sair de "Conectando ao servidor".
+- Buscar por texto nos testes de categorias: o nome de uma também aparece nas listas de opções das outras.
+- Rodar um cenário novo depois do `identity.spec.ts`: ele troca a senha da conta de teste.
 - Confiar só no axe para contraste: ele não avalia texto sobre degradê. Meça os pixels.
 
 **Telas**
@@ -71,6 +66,7 @@ Nenhum: não há alteração pela metade. A próxima feature, a F05, cria o mód
 - Criar tema claro, pílula ou sidebar antes da escolha do proprietário.
 
 **Git e ambiente**
+- Fazer commit sem conferir a branch atual. O proprietário usa a mesma pasta e pode trocar de branch no meio do trabalho.
 - Juntar tudo em um commit só. É um commit pequeno por mudança lógica, em inglês, sem citar IA.
 - Enviar, integrar ou publicar sem pedido do proprietário.
 - Colocar dado real, senha ou chave no repositório, que é público.
@@ -79,7 +75,7 @@ Nenhum: não há alteração pela metade. A próxima feature, a F05, cria o mód
 ## O que ler antes de continuar
 
 1. [AGENTS.md](../AGENTS.md) e [CONTRIBUTING.md](../CONTRIBUTING.md): regras de trabalho.
-2. [F04-accounts.md](features/F04-accounts.md): regras, contrato e as escolhas a confirmar.
+2. [F05-categories.md](features/F05-categories.md) e [F04-accounts.md](features/F04-accounts.md): regras, contratos e as escolhas a confirmar.
 3. [BUSINESS_RULES.md](business/BUSINESS_RULES.md): FIN-001, FIN-010 e FIN-014.
 4. [F03-ledger.md](features/F03-ledger.md): como o ledger e a idempotência funcionam.
 5. [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md): cores e fontes do protótipo.

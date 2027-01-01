@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { offline, serverUnavailable } from "@/lib/api/login";
 
-/** Envio de um formulário de conta. Devolve o status HTTP, ou nada se não houve resposta. */
+/** Envio de um formulário. Devolve o status HTTP, ou nada se não houve resposta. */
 export function useSubmission() {
   const router = useRouter();
   const [pending, setPending] = useState(false);

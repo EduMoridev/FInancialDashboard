@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { inputClass, secondaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { useSubmission } from "@/lib/use-submission";
 import { accountTypes, type AccountType } from "../account-types";
-import { useSubmission } from "../use-submission";
 
 export function EditForm({ account }: { account: components["schemas"]["AccountResponse"] }) {
   // A versão acompanha os campos, e não a página: uma atualização da página não pode liberar texto antigo.

@@ -2,7 +2,7 @@
 
 import { secondaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
-import { useSubmission } from "../use-submission";
+import { useSubmission } from "@/lib/use-submission";
 
 export function ArchiveAccount({ id }: { id: string }) {
   const { pending, submit, message } = useSubmission();

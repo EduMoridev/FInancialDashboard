@@ -68,13 +68,15 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Abertura datada, saldo derivado, ajuste, archive saldo zero; tela contas.
 
 **Tarefas**
-- [ ] F04-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
-- [ ] F04-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
-- [ ] F04-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
-- [ ] F04-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
-- [ ] F04-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
+- [x] F04-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F04-accounts.md).
+- [x] F04-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
+- [x] F04-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
+- [x] F04-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
+- [x] F04-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
 
 **Aceitação:** Saldo derivado; negativos alertados; arquivo somente saldo zero. Evidência de teste e DoD obrigatórios.
+
+**Concluída em 2027-01-01** (PR #12, commit 2984c85). Evidência: [api-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53209146858), [web-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53209146935) e [e2e](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53209146856) verdes; 25 testes unitários, 98 de integração, 38 do frontend e 13 cenários no navegador. Instituição, cor e ícone da conta ficaram para depois e ainda aguardam confirmação do proprietário.
 
 ## F05 — Categorias
 
@@ -85,7 +87,7 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** CRUD árvore, ciclo proibido, arquivo e seletor reutilizável.
 
 **Tarefas**
-- [ ] F05-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
+- [ ] F05-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F05-categories.md).
 - [ ] F05-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
 - [ ] F05-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
 - [ ] F05-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.

@@ -23,6 +23,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
               <Link href="/accounts" className={linkClass}>
                 Contas
               </Link>
+              <Link href="/categories" className={linkClass}>
+                Categorias
+              </Link>
               <Link href="/settings" className={linkClass}>
                 Configurações
               </Link>

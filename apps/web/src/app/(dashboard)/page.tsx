@@ -8,6 +8,10 @@ export default function HomePage() {
         Cadastre e acompanhe o saldo das suas{" "}
         <Link href="/accounts" className="text-accent underline underline-offset-4">
           contas
+        </Link>{" "}
+        e organize receitas e despesas em{" "}
+        <Link href="/categories" className="text-accent underline underline-offset-4">
+          categorias
         </Link>
         .
       </p>
