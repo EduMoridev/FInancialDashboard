@@ -18,6 +18,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </Link>
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <span>{user.email}</span>
+          <Link href="/accounts" className="underline underline-offset-4">
+            Contas
+          </Link>
           <Link href="/settings" className="underline underline-offset-4">
             Configurações
           </Link>
