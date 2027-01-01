@@ -4,7 +4,7 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-002, FIN-008, FIN-009, FIN-012, 
 
 **Objetivo:** o proprietário registra receitas e despesas, marca o que foi pago, inteiro ou em partes e por contas diferentes, e vê o saldo das contas mudar só quando o dinheiro se move.
 
-**Situação:** especificada. O código começa depois da F05 na `main` e das escolhas do fim deste documento.
+**Situação:** fatia 1 pronta. As fatias 2 e 3 dependem das escolhas do fim deste documento.
 
 ## Fatias
 
@@ -27,6 +27,8 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-002, FIN-008, FIN-009, FIN-012, 
 - **Campos:** título (até 150), tipo, valor maior que zero, data, e os opcionais vencimento, categoria, conta sugerida, contraparte (até 150), forma de pagamento e descrição (até 2000).
 - **Moeda:** só BRL. Outra é recusada com 422 até a política de câmbio (P-04).
 - **Categoria:** do mesmo dono e tipo; a chave estrangeira garante os dois. Categoria arquivada só é recusada quando escolhida agora: uma transação antiga com ela continua editável.
+- **Datas:** entre 1900 e 2100. O vencimento pode vir antes da data.
+- **Cancelada:** não aceita mudanças, e não existe descancelar.
 - **Duas abas:** quem salva sobre dados antigos recebe 409.
 
 **Estados**, sempre calculados e nunca gravados, com a data de hoje em Brasília:
@@ -77,9 +79,9 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 | `POST /api/v1/payments/{id}/reverse` | 2 | 200 com a transação. Repetir não muda nada |
 | `GET /api/v1/transactions` com `from`, `to`, `accountId`, `categoryId`, `status` e `q` | 3 | 200. Uma categoria principal inclui as subcategorias |
 
-- **Saída:** além dos campos, `paidAmount`, `remainingAmount`, `paymentStatus`, `scheduleStatus` e `version`.
+- **Saída:** além dos campos, `paymentStatus`, `scheduleStatus` e `version`. Na fatia 2, também `paidAmount` e `remainingAmount`, e os estados `PARTIALLY_PAID` e `SETTLED`.
 - **Diferença para a API_SPECIFICATION:** `PATCH /payments/{id}` é novo, e `GET /transactions/{id}/payments` não é criado, porque os pagamentos vêm na própria transação.
-- **Erros:** 404 para o que não existe ou é de outro dono; 409 `VERSION_CONFLICT` e `IDEMPOTENCY_KEY_REUSED`; 422 `CURRENCY_NOT_SUPPORTED`, `INVALID_CATEGORY`, `INVALID_ACCOUNT`, `ACCOUNT_ARCHIVED`, `INVALID_PAYMENT_DATE`, `PAYMENT_EXCEEDS_REMAINING_AMOUNT`, `AMOUNT_BELOW_PAID`, `TRANSACTION_HAS_PAYMENTS` e `TRANSACTION_CANCELLED`.
+- **Erros:** 404 para o que não existe ou é de outro dono; 409 `VERSION_CONFLICT` e `IDEMPOTENCY_KEY_REUSED`; 422 `CURRENCY_NOT_SUPPORTED`, `INVALID_DATE`, `INVALID_CATEGORY`, `INVALID_ACCOUNT`, `ACCOUNT_ARCHIVED`, `INVALID_PAYMENT_DATE`, `PAYMENT_EXCEEDS_REMAINING_AMOUNT`, `AMOUNT_BELOW_PAID`, `TRANSACTION_HAS_PAYMENTS` e `TRANSACTION_CANCELLED`.
 
 ## Dados
 
@@ -109,7 +111,7 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 ## A confirmar pelo proprietário
 
 1. **Editar o valor de algo pago de uma vez** corrige o valor e o pagamento juntos, como no exemplo. Com mais de um pagamento, o novo valor não pode ficar abaixo do que já foi pago.
-2. **Cancelar** só sem pagamentos: antes, estorne. Se foi paga em parte e o resto não será cobrado, reduza o valor.
+2. **Cancelar** só sem pagamentos: antes, estorne. Se foi paga em parte e o resto não será cobrado, reduza o valor. O cancelamento não tem volta.
 3. **Trocar entre receita e despesa** só sem pagamentos.
 4. **Formas de pagamento:** PIX, dinheiro, débito, boleto, transferência e outra. Cartão de crédito fica para a F10.
 5. **Conta na transação** é só uma sugestão para o pagamento, e não impede arquivar a conta.
