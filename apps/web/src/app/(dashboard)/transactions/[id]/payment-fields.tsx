@@ -8,9 +8,10 @@ import type { Account } from "../transaction-labels";
 
 const labelClass = "flex min-w-0 flex-col gap-1 text-sm";
 
-/** Conta, valor e data de um pagamento novo ou a corrigir. */
+/** Conta, valor e data de um pagamento novo. Em uma correção, `accountId` e `date` são os do pagamento antigo. */
 export function PaymentFields({
   income,
+  correcting = false,
   accounts,
   accountId,
   amount,
@@ -18,6 +19,7 @@ export function PaymentFields({
   today,
 }: {
   income: boolean;
+  correcting?: boolean;
   accounts: Account[];
   accountId?: string;
   amount: string;
@@ -28,6 +30,8 @@ export function PaymentFields({
   const [chosen, setChosen] = useState(active.some((account) => account.id === accountId) ? accountId! : "");
   const [paidOn, setPaidOn] = useState(date);
   const account = active.find((other) => other.id === chosen);
+  // O estorno de uma correção mexe na conta e na data antigas, mesmo que as novas sejam outras.
+  const previous = correcting ? active.find((other) => other.id === accountId) : undefined;
 
   return (
     <>
@@ -74,7 +78,8 @@ export function PaymentFields({
           className={inputClass}
         />
       </label>
-      <AdjustmentWarning account={account} date={paidOn} />
+      {previous !== account && <AdjustmentWarning account={previous} date={date} />}
+      <AdjustmentWarning account={account} date={previous === account && date < paidOn ? date : paidOn} />
     </>
   );
 }

@@ -63,7 +63,7 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 - **Trocar a categoria** de uma transação paga estorna e relança os pagamentos dela.
 - **Cancelar ou trocar entre receita e despesa:** só sem pagamentos. Antes, é preciso estornar.
 - **Nada mudou:** salvar igual não gera lançamento.
-- **Aviso:** se a conta teve um ajuste de saldo na data do pagamento ou depois dela, a tela avisa. Vale para corrigir, estornar e também para registrar um pagamento antigo: o ajuste deixou o saldo igual ao do banco, e mexer no passado muda esse saldo.
+- **Aviso:** se a conta teve um ajuste de saldo na data do pagamento ou depois dela, a tela avisa. Vale para corrigir, estornar e também para registrar um pagamento antigo: o ajuste deixou o saldo igual ao do banco, e mexer no passado muda esse saldo. A correção confere também a conta e a data antigas, onde entra o estorno.
 - **Estornar** desfaz o pagamento, e a transação volta a ter valor a pagar.
 
 **Exemplo:** despesa de R$ 100,00, paga em 10 de dezembro. Em 5 de janeiro, o valor é corrigido para R$ 80,00. O ledger fica com três lançamentos, todos em 10 de dezembro: R$ 100,00, o estorno de R$ 100,00 e R$ 80,00. O saldo de dezembro passa a contar R$ 80,00.

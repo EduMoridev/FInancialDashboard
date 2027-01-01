@@ -60,6 +60,7 @@ export function PaymentItem({
               <PaymentFields
                 key={transaction.version}
                 income={income}
+                correcting
                 accounts={accounts}
                 accountId={payment.accountId}
                 amount={payment.amount.value}

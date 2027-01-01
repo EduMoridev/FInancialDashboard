@@ -98,19 +98,22 @@ it("paga o que falta pela conta sugerida e recomeça com o novo restante", async
   expect(screen.getByText("Pagamento registrado.")).toBeTruthy();
 });
 
-it("corrige com a versão da transação e avisa quando a data é anterior a um ajuste", async () => {
+it("corrige com a versão da transação e avisa do ajuste mesmo quando a data ou a conta muda", async () => {
   render(<PaymentItem payment={payment} transaction={transaction} accounts={accounts} today="2027-01-01" />);
   const form = within(screen.getByText("Salvar correção").closest("form")!);
   expect(form.getByText(/foi ajustado em 20\/12\/2026/)).toBeTruthy();
   fireEvent.change(form.getByLabelText("Pago em"), { target: { value: "2026-12-21" } });
-  expect(form.queryByText(/foi ajustado em/)).toBeNull();
+  // O estorno continua na data e na conta antigas.
+  expect(form.getAllByText(/Conta a foi ajustado em 20\/12\/2026/)).toHaveLength(1);
+  fireEvent.change(form.getByLabelText("Conta"), { target: { value: "b" } });
+  expect(form.getAllByText(/Conta a foi ajustado em 20\/12\/2026/)).toHaveLength(1);
 
   fireEvent.change(form.getByLabelText("Valor pago (R$)"), { target: { value: "80" } });
   fireEvent.click(form.getByText("Salvar correção"));
   await screen.findByText("Pagamento corrigido.");
   expect(sent(0).method).toBe("PATCH");
   expect(await sent(0).json()).toEqual({
-    accountId: "a",
+    accountId: "b",
     amount: brl("80"),
     paymentDate: "2026-12-21",
     version: 1,
