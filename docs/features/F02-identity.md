@@ -51,7 +51,7 @@ F02 só é concluída com as quatro. Cada fatia é uma branch e um PR.
 5. State, nonce, assinatura, emissor, destinatário e validade são verificados pelo Spring Security. O e-mail vem do `id_token` assinado, sem outra chamada ao Google. O endereço de retorno é fixo e não depende do cabeçalho Host.
 6. O login com Google cria uma sessão igual à do login com senha, em nome do id do usuário. Tokens e dados do Google não são gravados na sessão.
 7. Toda recusa volta para a tela com a mesma mensagem; o motivo fica só no log.
-8. Cada chamada ao Google espera no máximo 15 segundos. Sem esse limite, 20 logins presos ocupariam todas as threads da API.
+8. A troca do código e o envio pelo Gmail esperam o Google por no máximo 15 segundos. Sem esse limite, 20 logins presos ocupariam todas as threads da API. A busca das chaves públicas usa o limite do Spring Security: 30 segundos para conectar e 30 para ler.
 
 ### Ativar
 
@@ -173,7 +173,7 @@ Scenario: Vincular e entrar
 
 Scenario: Google fora do ar
  Given a conta Google está vinculada
- When o Google recusa a troca do código, falha ou não responde em 15 segundos
+ When o Google recusa a troca do código, falha ou não responde a tempo
  Then volto à tela com a mensagem de falha
  And nenhuma sessão é aberta e a que estava aberta continua
 
