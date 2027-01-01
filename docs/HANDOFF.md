@@ -1,6 +1,6 @@
 # Passagem de sessão
 
-Atualizado em 2026-12-31, no fim do dia. Este arquivo diz onde retomar; as regras continuam nos documentos que ele aponta. Atualize-o no fim de cada sessão.
+Atualizado em 2027-01-01. Este arquivo diz onde retomar; as regras continuam nos documentos que ele aponta. Atualize-o no fim de cada sessão.
 
 ## O que estamos fazendo
 
@@ -15,49 +15,35 @@ A feature atual é a **F04 — Contas**: cadastrar contas corrente, poupança e 
 | F01 Fundação | Concluída |
 | F02 Login e sessões | Concluída. Falta testar Google e Gmail com credenciais reais, antes do primeiro deploy |
 | F03 Ledger | Concluída e na `main` (PR #9) |
-| F04 Contas, fatia 1 | Pronta na branch `feat/f04-accounts`, [em PR](https://github.com/EduMoridev/FInancialDashboard/pulls?q=is%3Apr+head%3Afeat%2Ff04-accounts) |
+| F04 Contas, fatia 1 | Na `main` ([PR #10](https://github.com/EduMoridev/FInancialDashboard/pull/10)) |
+| Tema escuro do protótipo | Pronto na branch `feat/prototype-theme`, aguardando revisão |
 | F04 Contas, fatia 2 | Não começou: ajustar saldo, editar e arquivar conta |
 
-Testes locais da fatia 1: 25 unitários e 86 de integração na API; 34 no frontend e 10 cenários no navegador.
+Testes: 25 unitários e 86 de integração na API; 34 no frontend e 10 cenários no navegador.
 
-## Arquivos que mexemos na F04
+## Arquivos que mexemos
 
-**API**
-- `apps/api/src/main/java/com/finance/account/`: `AccountController`, `Accounts` e `AccountType` (novos)
-- `apps/api/src/main/java/com/finance/ledger/Ledger.java`: consulta de saldos e reaproveitamento de conta contábil pelo código
-- `apps/api/src/main/java/com/finance/shared/MoneyResponse.java` (novo)
-- `apps/api/src/main/resources/db/migration/V008__accounts.sql` (nova)
-- `apps/api/src/test/java/com/finance/account/AccountIT.java` (novo)
+**No tema escuro**, tudo em `apps/web`:
+- `src/app/globals.css`: cores e fontes do tema
+- `src/app/layout.tsx`: carrega as fontes
+- `src/components/ui/classes.ts`: botão, campo, link e painel
+- `src/app/not-found.tsx` (novo): página 404
+- `src/app/(dashboard)/layout.tsx` e `src/app/(auth)/auth-page.tsx`: molduras das telas
+- As demais telas só trocaram cores fixas por cores do tema
+- `e2e/identity.spec.ts`: confere também a página inicial e os 44 px do topo
 
-**Contrato, gerado e nunca editado à mão**
-- `contracts/openapi/finance-api.json`
-- `apps/web/src/lib/api/schema.d.ts`
-
-**Frontend**
-- `apps/web/src/app/(dashboard)/accounts/`: página, formulário, tipos e teste (novos)
-- `apps/web/src/lib/format.ts` e o teste dele (novos)
-- `apps/web/src/app/(dashboard)/layout.tsx` e `page.tsx`: links para Contas
-- `apps/web/e2e/accounts.spec.ts` (novo)
-
-**Documentos**
-- `docs/features/F04-accounts.md` (novo) e `docs/features/F03-ledger.md`
-- `docs/design/DESIGN_SYSTEM.md`, `docs/product/OPEN_ITEMS.md`
-- `docs/roadmap/BACKLOG.md`, `docs/roadmap/backlog.csv`, `CHANGELOG.md`, `README.md`
+**Na F04, fatia 1:** lista completa no [PR #10](https://github.com/EduMoridev/FInancialDashboard/pull/10/files). O centro é `Accounts.java`, `Ledger.java`, a migração `V008` e a pasta `accounts/` do frontend.
 
 ## Arquivos que estamos mexendo
 
-Nenhum: não há alteração pela metade. Os próximos a mudar são:
-
-- **Tema escuro:** `apps/web/src/app/globals.css`, `apps/web/src/app/layout.tsx`, `apps/web/src/components/ui/classes.ts`, `apps/web/src/app/(dashboard)/layout.tsx`, `apps/web/src/app/(auth)/auth-page.tsx` e as telas que usam cores fixas.
-- **F04, fatia 2:** `Accounts.java`, `AccountController.java`, `Ledger.java`, `AccountIT.java`, uma migração nova `V009` e a pasta `accounts/` do frontend.
+Nenhum: não há alteração pela metade. Os próximos a mudar são os da F04, fatia 2: `Accounts.java`, `AccountController.java`, `Ledger.java`, `AccountIT.java`, uma migração nova `V009` e a pasta `accounts/` do frontend.
 
 ## Próximo passo
 
-1. Integrar o PR da F04 quando o CI estiver verde, com **Rebase and merge**.
-2. Criar a próxima branch a partir de `origin/main` atualizada. A `main` local está atrasada.
-3. O proprietário responde às seis escolhas em "A confirmar", no fim da [especificação da F04](features/F04-accounts.md).
-4. Aplicar o tema escuro do protótipo em todas as telas, em um PR próprio, e dar 44 px de altura aos links do topo, que hoje têm 20. É a ordem recomendada, ainda não aprovada.
-5. Fazer a fatia 2 da F04. Só depois dela a F04 é concluída e a F05 (categorias) começa.
+1. O proprietário revisa o tema escuro. Com o PR aberto e o CI verde, integrar com **Rebase and merge**.
+2. O proprietário responde às escolhas em "A confirmar", no fim da [especificação da F04](features/F04-accounts.md).
+3. Criar a próxima branch a partir de `origin/main` atualizada. A `main` local está atrasada.
+4. Fazer a fatia 2 da F04: ajustar saldo, editar e arquivar. Só depois dela a F04 é concluída e a F05 (categorias) começa.
 
 ## O que evitar
 
@@ -73,6 +59,11 @@ Nenhum: não há alteração pela metade. Os próximos a mudar são:
 - Usar `csrf()` do Spring Security Test: ele quebra os testes das outras classes. Envie cookie e cabeçalho, como no `AccountIT`.
 - Rodar `typecheck` junto com `build`, ou `lint` junto com `e2e`: um apaga arquivos que o outro está lendo.
 - Medir ou capturar a tela antes de ela sair de "Conectando ao servidor".
+- Confiar só no axe para contraste: ele não avalia texto sobre degradê. Meça os pixels.
+
+**Telas**
+- Escrever cor fixa em uma tela. Use as cores do tema, e acrescente em `globals.css` a que faltar.
+- Criar tema claro, pílula ou sidebar antes da escolha do proprietário.
 
 **Git e ambiente**
 - Juntar tudo em um commit só. É um commit pequeno por mudança lógica, em inglês, sem citar IA.
@@ -97,5 +88,7 @@ Com o Docker aberto, na ordem:
 - **API:** em `apps/api`, `./mvnw -B verify`. Também gera o contrato.
 - **Frontend:** em `apps/web`, `pnpm api:types`, `pnpm lint`, `pnpm test` e `pnpm build`.
 - **Navegador:** em `apps/web`, `pnpm e2e`. Usa um banco descartável e precisa dos dois builds acima.
+
+O build do frontend precisa de internet, porque baixa as fontes.
 
 O banco de desenvolvimento (porta 5433) recebe as migrações que faltam quando a API subir com o perfil `local`.
