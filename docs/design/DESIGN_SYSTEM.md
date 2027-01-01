@@ -10,6 +10,7 @@ A identidade visual deriva do protótipo do proprietário, "Dashboard Financeiro
 | `surface` | #181A21 | Cards e painéis |
 | `surface-2` | #20232C | Item ativo, hover, menus |
 | `border` | #2C303B | Divisórias e trilhos |
+| `control` | #667285 | Borda de campos e botões; `border` não chega aos 3:1 exigidos. No protótipo é o neutro de dados |
 | `foreground` | #FFFFFF | Texto principal |
 | `muted` | #A7B0BC | Rótulos e texto secundário |
 | `subtle` | #8791A0 | Legendas e ajuda |
@@ -22,7 +23,9 @@ A identidade visual deriva do protótipo do proprietário, "Dashboard Financeiro
 
 Títulos e valores em Space Grotesk; texto em Inter, com algarismos tabulares. Painéis translúcidos com desfoque e cantos de 17 a 27 px, ícones de traço e navegação em pílula no rodapé.
 
-**Ainda sem definição:** o protótipo só tem tema escuro e a tela Visão geral. Tema claro e demais telas precisam de aprovação. A navegação em pílula diverge da sidebar descrita abaixo; qual das duas vale também depende dele.
+**Aplicado em 2027-01-01** a todas as telas. As cores usadas ficam em `apps/web/src/app/globals.css` e os estilos de botão, campo, link e painel em `components/ui/classes.ts`; as demais da tabela entram com a tela que as usar. As fontes são baixadas no build e servidas pelo próprio site. Duas diferenças do protótipo, por contraste e desempenho: o painel usa `surface` a 85% em vez de vidro a 7%, e o brilho do fundo é um degradê sem desfoque. Menor contraste medido: 6,2:1 em texto e 3,5:1 em borda de campo.
+
+**Ainda sem definição:** o protótipo só tem tema escuro e a tela Visão geral. Tema claro e demais telas precisam de aprovação. A navegação em pílula diverge da sidebar descrita abaixo; qual das duas vale também depende dele. Até lá, os links ficam no topo.
 
 ## Diretrizes aprovadas
 

@@ -47,7 +47,7 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-010, FIN-014, plano de contas), 
 
 `/accounts` lista as contas e abre o formulário de nova conta. Estados: carregando, vazio, erro, sucesso, sem conexão e sessão expirada. O formulário cria a chave de idempotência ao abrir, a repete em cada nova tentativa e só a troca depois do sucesso.
 
-A tela usa os estilos compartilhados atuais. A identidade do protótipo (ver DESIGN_SYSTEM) entra em entrega própria, porque muda todas as telas.
+A tela usa o tema do protótipo (ver DESIGN_SYSTEM).
 
 ## Cuidado para a fatia 2
 
@@ -59,5 +59,5 @@ Conferir se a conta está ativa e só depois lançar permite que um arquivamento
 2. Data de abertura futura é recusada.
 3. Saldo e data de abertura não são editáveis: a correção será por ajuste, na fatia 2.
 4. A lista de contas não é paginada, porque uma pessoa tem poucas contas.
-5. A tela usa o estilo neutro atual, e o tema escuro do protótipo entra em entrega própria, para todas as telas.
-6. O quadro "UI glass" é a referência visual, e a navegação em pílula dele substitui a sidebar.
+5. O tema escuro é o único por enquanto: o claro precisa de uma paleta aprovada.
+6. O quadro "UI glass" é a referência visual. Falta escolher entre a navegação em pílula dele e a sidebar; até lá, os links ficam no topo.
