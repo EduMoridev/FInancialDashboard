@@ -37,7 +37,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <h2 id="sessions-title" className="text-lg font-semibold">
           Sessões abertas
         </h2>
-        <p className="mt-1 text-sm text-neutral-600">Toda sessão termina 24 horas depois do login.</p>
+        <p className="mt-1 text-sm text-muted">Toda sessão termina 24 horas depois do login.</p>
         <SessionList email={user.email} sessions={sessions} />
       </section>
     </>

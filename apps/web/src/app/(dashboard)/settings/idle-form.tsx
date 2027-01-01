@@ -46,7 +46,7 @@ export function IdleForm({ minutes }: { minutes: number }) {
         Salvar
       </button>
       {result && (
-        <p role={result.error ? "alert" : "status"} className={`text-sm ${result.error ? "text-red-700" : ""}`}>
+        <p role={result.error ? "alert" : "status"} className={`text-sm ${result.error ? "text-danger" : ""}`}>
           {result.text}
         </p>
       )}

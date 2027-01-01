@@ -57,11 +57,11 @@ export function SessionList({ email, sessions }: { email: string; sessions: Open
   return (
     <>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {error}
         </p>
       )}
-      <ul className="mt-3 divide-y divide-neutral-200 border-y border-neutral-200">
+      <ul className="mt-3 divide-y divide-border border-y border-border">
         {sessions.map((session) => (
           <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="text-sm">
@@ -69,7 +69,7 @@ export function SessionList({ email, sessions }: { email: string; sessions: Open
                 {describeDevice(session.userAgent)}
                 {session.current && " (esta sessão)"}
               </p>
-              <p className="text-neutral-600">
+              <p className="text-muted">
                 Login em {dateTime.format(new Date(session.createdAt))} · último uso em{" "}
                 {dateTime.format(new Date(session.lastAccessedAt))}
               </p>
