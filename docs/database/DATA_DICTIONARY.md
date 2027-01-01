@@ -129,10 +129,10 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 | `code` | varchar(80) |
 | `name` | varchar(150) |
 | `type` | varchar(30) |
-| `currency_code` | char(3)? |
+| `currency_code` | char(3) |
 | `active` | boolean |
 
-**Restrições:** UNIQUE(user_id,code); ASSET/LIABILITY/EQUITY/INCOME/EXPENSE.
+**Restrições:** moeda única por conta; UNIQUE(user_id,code); ASSET/LIABILITY/EQUITY/INCOME/EXPENSE.
 
 ## `journal_entries` — ledger
 
@@ -146,7 +146,7 @@ Modelo lógico proposto, campos comuns e convenções em [DATABASE.md](DATABASE.
 | `memo` | text? |
 | `posted_at` | timestamptz |
 
-**Restrições:** referência original; imutável; publicação balanceada; idempotência por operação.
+**Restrições:** referência original; imutável; publicação balanceada; idempotência por operação; origem não é única (editar estorna e relança).
 
 ## `ledger_postings` — ledger
 
