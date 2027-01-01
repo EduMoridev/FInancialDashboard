@@ -34,7 +34,7 @@ public class Accounts {
 
     private static final String SELECT = """
             SELECT id, ledger_account_id, name, type, currency_code, opening_balance, opening_date, version,
-                   archived_at IS NOT NULL AS archived
+                   archived_at IS NOT NULL AS archived, last_adjustment_date
             FROM accounts
             """;
 
@@ -95,8 +95,11 @@ public class Accounts {
             }
             UUID equity = ledger.openAccount(userId, "balance-adjustments", "Ajustes de saldo",
                     LedgerAccountType.EQUITY, Money.BRL);
-            return post(userId, account.ledgerAccountId(), equity, difference, LocalDate.now(ZONE),
-                    "ACCOUNT_ADJUSTMENT", id, request.reason());
+            LocalDate today = LocalDate.now(ZONE);
+            jdbc.sql("UPDATE accounts SET last_adjustment_date = ? WHERE user_id = ? AND id = ?")
+                    .params(today, userId, id).update();
+            return post(userId, account.ledgerAccountId(), equity, difference, today, "ACCOUNT_ADJUSTMENT", id,
+                    request.reason());
         });
         return find(userId, id);
     }
@@ -169,7 +172,7 @@ public class Accounts {
         return accounts.stream().map(account -> new AccountResponse(account.id(), account.name(), account.type(),
                 MoneyResponse.of(balances.get(account.ledgerAccountId())),
                 MoneyResponse.of(new Money(account.openingBalance(), Currency.getInstance(account.currencyCode()))),
-                account.openingDate(), account.version(), account.archived())).toList();
+                account.openingDate(), account.version(), account.archived(), account.lastAdjustmentDate())).toList();
     }
 
     private static ApiException notFound() {
@@ -185,6 +188,7 @@ public class Accounts {
     }
 
     private record Account(UUID id, UUID ledgerAccountId, String name, AccountType type, String currencyCode,
-            BigDecimal openingBalance, LocalDate openingDate, long version, boolean archived) {
+            BigDecimal openingBalance, LocalDate openingDate, long version, boolean archived,
+            LocalDate lastAdjustmentDate) {
     }
 }

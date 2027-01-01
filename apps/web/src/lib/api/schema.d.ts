@@ -317,6 +317,8 @@ export interface components {
             balance: components["schemas"]["MoneyResponse"];
             /** Format: uuid */
             id: string;
+            /** Format: date */
+            lastAdjustmentDate?: string;
             name: string;
             openingBalance: components["schemas"]["MoneyResponse"];
             /** Format: date */
