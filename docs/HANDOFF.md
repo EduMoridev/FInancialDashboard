@@ -19,7 +19,7 @@ A feature atual é a **F06 — Transações**: receitas e despesas, pagas inteir
 | Tema escuro do protótipo | Na `main` (PR #11) |
 | F05 Categorias | Concluída e na `main` (PR #13) |
 | F06 Transações, fatia 1 (registrar) | Na `main` (PR #14) |
-| F06 Transações, fatia 2 (pagar e corrigir) | Pronta na branch local `feat/f06-payments`, sem PR |
+| F06 Transações, fatia 2 (pagar e corrigir) | Pronta no PR #15 (branch `feat/f06-payments`), com o CI verde e à espera do merge |
 | F06 Transações, fatia 3 (filtros, juros e multas) | Não começou |
 
 Testes: 25 unitários e 171 de integração na API; 53 no frontend e 22 cenários no navegador.
@@ -29,19 +29,21 @@ Testes: 25 unitários e 171 de integração na API; 53 no frontend e 22 cenário
 **Na F06, fatia 2:**
 - API: `Payments.java` (lançamentos dos pagamentos), `PaymentController.java`, `Transactions.java`, `PaymentIT.java` e as migrações `V012` e `V013`
 - API: `Accounts` ganhou `lockForPayment` e a data do último ajuste; `Categories` ganhou `nameOf`
-- Frontend: em `transactions/`, os formulários de pagar, corrigir e estornar e o aviso de ajuste
+- Frontend, em `transactions/`: `[id]/pay-form.tsx`, `[id]/payment-item.tsx`, `[id]/payment-fields.tsx`, `adjustment-warning.tsx`, `transaction-fields.tsx` ("Já foi paga") e `transaction-labels.ts`
 - `e2e/transactions.spec.ts`
 
-As entregas anteriores estão na aba **Files changed** dos PRs #10 a #14.
+As entregas anteriores estão na aba **Files changed** dos PRs #10 a #15.
 
 ## Arquivos que estamos mexendo
 
-Nenhum: não há alteração pela metade. A fatia 3 da F06 mexe na consulta da lista em `Transactions.java` e na tela `/transactions`.
+Nenhum: não há alteração pela metade. A fatia 3 da F06 vai mexer em `Transactions.java`, `TransactionController.java`, na tela `/transactions` e em uma migração nova, a V014, para o vínculo de juros e multas.
+
+Na pasta do proprietário há dois arquivos soltos, fora do Git: `apps/web/src/app/page.test.tsx`, que quebra os testes e o build do frontend, e `package-lock.json` na raiz. Não inclua nos commits nem apague sem pedir. Até ele removê-los, confira o frontend em uma cópia limpa (`git worktree`).
 
 ## Próximo passo
 
-1. Abrir o PR da fatia 2 da F06 e, com o CI verde, integrar com **Rebase and merge**.
-2. Em branch nova, a partir de `origin/main`, fazer a fatia 3: filtros, busca, juros e multas vinculados. Antes, o proprietário confirma o filtro por conta, no fim da [F06](features/F06-transactions.md). As escolhas da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md) também estão em aberto.
+1. Integrar o PR #15 com **Rebase and merge**, se ainda não entrou.
+2. Em branch nova, a partir de `origin/main`, fazer a fatia 3: filtros, busca, juros e multas vinculados. Antes, o proprietário confirma as três regras propostas no fim da [F06](features/F06-transactions.md): filtro por conta, valor digitado e pagamento separado dos juros. As escolhas da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md) também estão em aberto.
 3. Com as três fatias na `main`, marcar a F06 como concluída no backlog.
 
 ## O que evitar
@@ -84,7 +86,7 @@ Nenhum: não há alteração pela metade. A fatia 3 da F06 mexe na consulta da l
 4. [F03-ledger.md](features/F03-ledger.md): como o ledger e a idempotência funcionam.
 5. [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md): cores e fontes do protótipo.
 6. [OPEN_ITEMS.md](product/OPEN_ITEMS.md): decisões que ainda faltam.
-7. Código: `Accounts.java`, `Ledger.java`, `Idempotency.java` e `AccountIT.java`. Antes de mexer em cada aplicação, leia também o [AGENTS.md da API](../apps/api/AGENTS.md) ou o [do frontend](../apps/web/AGENTS.md).
+7. Código: `Transactions.java`, `Payments.java` e `PaymentIT.java`; depois `Accounts.java`, `Ledger.java` e `Idempotency.java`. Antes de mexer em cada aplicação, leia também o [AGENTS.md da API](../apps/api/AGENTS.md) ou o [do frontend](../apps/web/AGENTS.md).
 
 ## Como conferir que está tudo funcionando
 
