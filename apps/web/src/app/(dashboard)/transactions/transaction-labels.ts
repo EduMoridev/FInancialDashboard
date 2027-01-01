@@ -1,8 +1,13 @@
 import type { components } from "@/lib/api/schema";
+import { formatMoney } from "@/lib/format";
 import type { Category } from "../categories/category-types";
 
 export type Transaction = components["schemas"]["TransactionResponse"];
+export type Payment = components["schemas"]["PaymentResponse"];
+export type Account = components["schemas"]["AccountResponse"];
 export type PaymentMethod = NonNullable<Transaction["paymentMethod"]>;
+
+export const changedElsewhere = "A transação mudou em outra aba. Os campos agora mostram os dados atuais.";
 
 export const paymentMethods: Record<PaymentMethod, string> = {
   PIX: "PIX",
@@ -13,13 +18,25 @@ export const paymentMethods: Record<PaymentMethod, string> = {
   OTHER: "Outra",
 };
 
-/** Sem pagamentos ainda, só o cancelamento encerra uma transação. */
-export const statusLabels: Record<Transaction["scheduleStatus"], string> = {
+const scheduleLabels: Record<Transaction["scheduleStatus"], string> = {
   SCHEDULED: "Agendada",
   OPEN: "Pendente",
   OVERDUE: "Atrasada",
-  CLOSED: "Cancelada",
+  CLOSED: "Encerrada",
 };
+
+export function describeStatus({ type, paymentStatus, scheduleStatus, remainingAmount }: Transaction) {
+  switch (paymentStatus) {
+    case "CANCELLED":
+      return "Cancelada";
+    case "SETTLED":
+      return type === "INCOME" ? "Recebida" : "Paga";
+    case "PARTIALLY_PAID":
+      return `${scheduleLabels[scheduleStatus]} · faltam ${formatMoney(remainingAmount)}`;
+    default:
+      return scheduleLabels[scheduleStatus];
+  }
+}
 
 /** "Alimentação › Mercado": sozinho, o nome da subcategoria pode se repetir. */
 export function categoryLabel(categories: Category[], id?: string): string | undefined {

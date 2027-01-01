@@ -5,7 +5,7 @@ import { load, serverApi } from "@/lib/api/server";
 import { formatDate, formatMoney, today } from "@/lib/format";
 import { categoryTypes } from "../categories/category-types";
 import { TransactionForm } from "./transaction-form";
-import { categoryLabel, statusLabels } from "./transaction-labels";
+import { categoryLabel, describeStatus } from "./transaction-labels";
 
 export const metadata: Metadata = { title: "Transações · Financial Dashboard" };
 
@@ -63,7 +63,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                 <div className="ml-auto text-right">
                   <p className="font-display text-lg font-semibold tabular-nums wrap-anywhere">{formatMoney(amount)}</p>
                   <p className={`text-sm ${scheduleStatus === "OVERDUE" ? "text-danger" : "text-muted"}`}>
-                    {statusLabels[scheduleStatus]}
+                    {describeStatus(transaction)}
                   </p>
                 </div>
               </li>
