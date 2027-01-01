@@ -1,6 +1,28 @@
-# Design system — referência pendente
+# Design system
 
-A identidade visual deve derivar do protótipo existente do proprietário: https://claude.ai/artifact/SYFUp1AK3JNmWDMWKfYJox#page-dcb81aee8d83. O conteúdo não foi inspecionado neste planejamento; não inventar paleta, tipografia, logotipo ou layout definitivo. Nome Financial Dashboard é provisório. Solicitar código ou capturas antes de finalizar a direção visual. A Foundation pode construir estrutura neutra sem comprometer a identidade.
+A identidade visual deriva do protótipo do proprietário, "Dashboard Financeiro — Paleta e Wireframe": https://claude.ai/artifact/SYFUp1AK3JNmWDMWKfYJox. Lido em 2026-12-31. O quadro "UI glass — Visão geral" é a referência das telas. Nome Financial Dashboard é provisório; o protótipo usa "Finanças". Não inventar logotipo nem paleta fora dele.
+
+## Identidade do protótipo (tema escuro)
+
+| Token | Valor | Uso |
+|---|---|---|
+| `background` | #111217 | Página |
+| `surface` | #181A21 | Cards e painéis |
+| `surface-2` | #20232C | Item ativo, hover, menus |
+| `border` | #2C303B | Divisórias e trilhos |
+| `foreground` | #FFFFFF | Texto principal |
+| `muted` | #A7B0BC | Rótulos e texto secundário |
+| `subtle` | #8791A0 | Legendas e ajuda |
+| `primary` | #DFE5EB, com texto #111217 | Botões, ícones, seleção |
+| `accent` | #6EA8FE | Dados, links, série principal |
+| `success` | #6FDDB4 | Receitas, variação favorável |
+| `danger` | #F4775A | Despesas, limite estourado |
+| `warning` | #EBBB54 | Perto do limite |
+| `chart-1` a `chart-5` | #CFE1FF, #9CC3FE, #6EA8FE, #4A7FD1, #3F68B0 | Gráficos com várias séries |
+
+Títulos e valores em Space Grotesk; texto em Inter, com algarismos tabulares. Painéis translúcidos com desfoque e cantos de 17 a 27 px, ícones de traço e navegação em pílula no rodapé.
+
+**Ainda sem definição:** o protótipo só tem tema escuro e a tela Visão geral. Tema claro e demais telas precisam de aprovação. A navegação em pílula diverge da sidebar descrita abaixo; prevalece o protótipo, como já previsto em "Páginas propostas".
 
 ## Diretrizes aprovadas
 
