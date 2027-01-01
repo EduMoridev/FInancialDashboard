@@ -25,7 +25,7 @@ export default async function AccountsPage() {
                 <div className="min-w-0">
                   <p className="font-medium wrap-anywhere">{account.name}</p>
                   <p className="text-sm text-neutral-600">
-                    {accountTypes[account.type]} · aberta em {formatDate(account.openingDate)}
+                    {accountTypes[account.type]} · saldo inicial em {formatDate(account.openingDate)}
                   </p>
                 </div>
                 <div className="ml-auto text-right">
