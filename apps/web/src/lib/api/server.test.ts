@@ -3,6 +3,9 @@ import { load, serverApi } from "./server";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ cookie: "session=ficticia" }) }));
 vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("notFound");
+  },
   redirect: (path: string) => {
     throw new Error(`redirect:${path}`);
   },
@@ -26,6 +29,11 @@ describe("load", () => {
   it("leva ao login quando não há sessão", async () => {
     fetchMock.mockResolvedValue(Response.json({}, { status: 401 }));
     await expect(loadUser()).rejects.toThrow("redirect:/login");
+  });
+
+  it.each([400, 404])("leva à página 404 quando o endereço não tem dados (HTTP %i)", async (status) => {
+    fetchMock.mockResolvedValue(Response.json({}, { status }));
+    await expect(loadUser()).rejects.toThrow("notFound");
   });
 
   it("não trata falha do servidor como falta de sessão", async () => {
