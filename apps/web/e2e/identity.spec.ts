@@ -109,6 +109,10 @@ test("as telas são acessíveis e cabem em 360 px", async ({ page }) => {
   }
   await login(page);
   await expect(home(page)).toBeVisible();
+  await check();
+  for (const link of await page.getByRole("banner").getByRole("link").all()) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible();
   await check();
