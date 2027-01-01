@@ -15,13 +15,16 @@ import com.finance.shared.MoneyResponse;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Contas do proprietário. O saldo vem sempre do ledger. */
@@ -52,6 +55,21 @@ public class Accounts {
     public boolean isActive(UUID userId, UUID id) {
         return jdbc.sql("SELECT EXISTS (SELECT FROM accounts WHERE user_id = ? AND id = ? AND archived_at IS NULL)")
                 .params(userId, id).query(Boolean.class).single();
+    }
+
+    /** Impede o arquivo destas contas até o fim da transação. Recusa as que já estão arquivadas ou são de outro dono. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<UUID, PaymentAccount> lockForPayment(UUID userId, Collection<UUID> ids) {
+        List<Account> accounts = jdbc.sql(SELECT + "WHERE user_id = :userId AND id IN (:ids) ORDER BY id FOR SHARE")
+                .param("userId", userId).param("ids", ids).query(Account.class).list();
+        if (!accounts.stream().map(Account::id).toList().containsAll(ids)) {
+            throw refused("INVALID_ACCOUNT", "Escolha uma conta ativa.");
+        }
+        if (accounts.stream().anyMatch(Account::archived)) {
+            throw refused("ACCOUNT_ARCHIVED", "A conta deste pagamento está arquivada e não aceita lançamentos.");
+        }
+        return accounts.stream().collect(Collectors.toMap(Account::id,
+                account -> new PaymentAccount(account.ledgerAccountId(), account.openingDate())));
     }
 
     @Transactional
@@ -185,6 +203,10 @@ public class Accounts {
 
     private static ApiException refused(String code, String detail) {
         return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, code, detail);
+    }
+
+    /** O que um pagamento precisa saber da conta. */
+    public record PaymentAccount(UUID ledgerAccountId, LocalDate openingDate) {
     }
 
     private record Account(UUID id, UUID ledgerAccountId, String name, AccountType type, String currencyCode,

@@ -40,6 +40,8 @@ const transaction: Transaction = {
   type: "EXPENSE",
   title: "Aluguel",
   amount: { value: "1000.00", currency: "BRL" },
+  paidAmount: { value: "0.00", currency: "BRL" },
+  remainingAmount: { value: "1000.00", currency: "BRL" },
   transactionDate: "2026-12-03",
   categoryId: "old",
   paymentStatus: "PENDING",

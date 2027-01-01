@@ -75,15 +75,15 @@ class TransactionIT {
                 "Linha 1\nLinha 2")).andExpect(status().isCreated()));
 
         find(id).andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Aluguel")).andExpect(jsonPath("$.type").value("EXPENSE"))
-                .andExpect(jsonPath("$.amount.value").value("1000.00")).andExpect(jsonPath("$.amount.currency").value("BRL"))
-                .andExpect(jsonPath("$.transactionDate").value("2026-12-03"))
-                .andExpect(jsonPath("$.dueDate").value("2026-12-10"))
-                .andExpect(jsonPath("$.categoryId").value(category)).andExpect(jsonPath("$.defaultAccountId").value(account))
-                .andExpect(jsonPath("$.counterparty").value("Imobiliária"))
-                .andExpect(jsonPath("$.paymentMethod").value("PIX"))
-                .andExpect(jsonPath("$.description").value("Linha 1\nLinha 2"))
-                .andExpect(jsonPath("$.paymentStatus").value("PENDING")).andExpect(jsonPath("$.version").value(0));
+                .andExpect(jsonPath("$.transaction.title").value("Aluguel")).andExpect(jsonPath("$.transaction.type").value("EXPENSE"))
+                .andExpect(jsonPath("$.transaction.amount.value").value("1000.00")).andExpect(jsonPath("$.transaction.amount.currency").value("BRL"))
+                .andExpect(jsonPath("$.transaction.transactionDate").value("2026-12-03"))
+                .andExpect(jsonPath("$.transaction.dueDate").value("2026-12-10"))
+                .andExpect(jsonPath("$.transaction.categoryId").value(category)).andExpect(jsonPath("$.transaction.defaultAccountId").value(account))
+                .andExpect(jsonPath("$.transaction.counterparty").value("Imobiliária"))
+                .andExpect(jsonPath("$.transaction.paymentMethod").value("PIX"))
+                .andExpect(jsonPath("$.transaction.description").value("Linha 1\nLinha 2"))
+                .andExpect(jsonPath("$.transaction.paymentStatus").value("PENDING")).andExpect(jsonPath("$.transaction.version").value(0));
         assertThat(count("journal_entries")).isEqualTo(entries);
     }
 
@@ -231,7 +231,8 @@ class TransactionIT {
         create("b", expense("defaultAccountId", account)).andExpect(jsonPath("$.code").value("INVALID_ACCOUNT"));
 
         owner = first;
-        find(id).andExpect(jsonPath("$.paymentStatus").value("PENDING")).andExpect(jsonPath("$.version").value(0));
+        find(id).andExpect(jsonPath("$.transaction.paymentStatus").value("PENDING"))
+                .andExpect(jsonPath("$.transaction.version").value(0));
     }
 
     @Test
@@ -247,7 +248,7 @@ class TransactionIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"0", "0.00", "-1.00", "1.001", "1,00", "1e3", "12345678901234567", ""})
+    @ValueSource(strings = {"0", "0.00", "-1.00", "1.001", "1,00", "1e3", "1234567890123", ""})
     void refusesAmountsThatAreNotPositiveCents(String value) throws Exception {
         create("valor", expense("amount", brl(value))).andExpect(status().isBadRequest());
     }

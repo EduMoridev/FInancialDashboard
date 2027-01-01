@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transactions/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -394,6 +410,23 @@ export interface components {
             lastAccessedAt: string;
             userAgent?: string;
         };
+        PaymentRequest: {
+            /** Format: uuid */
+            accountId: string;
+            amount: components["schemas"]["AmountRequest"];
+            /** Format: date */
+            paymentDate: string;
+        };
+        PaymentResponse: {
+            /** Format: uuid */
+            accountId: string;
+            amount: components["schemas"]["MoneyResponse"];
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            paymentDate: string;
+            reversed: boolean;
+        };
         ProblemDetail: {
             detail?: string;
             /** Format: uri */
@@ -416,6 +449,10 @@ export interface components {
         Settings: {
             /** Format: int32 */
             idleMinutes: number;
+        };
+        TransactionDetails: {
+            payments: components["schemas"]["PaymentResponse"][];
+            transaction: components["schemas"]["TransactionResponse"];
         };
         TransactionPage: {
             items: components["schemas"]["TransactionResponse"][];
@@ -460,10 +497,12 @@ export interface components {
             dueDate?: string;
             /** Format: uuid */
             id: string;
+            paidAmount: components["schemas"]["MoneyResponse"];
             /** @enum {string} */
             paymentMethod?: "PIX" | "CASH" | "DEBIT_CARD" | "BOLETO" | "BANK_TRANSFER" | "OTHER";
             /** @enum {string} */
-            paymentStatus: "PENDING" | "CANCELLED";
+            paymentStatus: "PENDING" | "PARTIALLY_PAID" | "SETTLED" | "CANCELLED";
+            remainingAmount: components["schemas"]["MoneyResponse"];
             /** @enum {string} */
             scheduleStatus: "SCHEDULED" | "OPEN" | "OVERDUE" | "CLOSED";
             title: string;
@@ -1733,7 +1772,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TransactionResponse"];
+                    "application/json": components["schemas"]["TransactionDetails"];
                 };
             };
             /** @description Unauthorized */
@@ -1828,6 +1867,61 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pay: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

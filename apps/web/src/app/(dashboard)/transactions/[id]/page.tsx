@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Transação · Financial Dashboard" 
 export default async function TransactionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const api = await serverApi();
-  const [transaction, categories, accounts] = await Promise.all([
+  const [{ transaction }, categories, accounts] = await Promise.all([
     load(api.GET("/api/v1/transactions/{id}", { params: { path: { id } } })),
     load(api.GET("/api/v1/categories")),
     load(api.GET("/api/v1/accounts")),
