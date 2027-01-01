@@ -4,7 +4,7 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-002, FIN-008, FIN-009, FIN-012, 
 
 **Objetivo:** o proprietário registra receitas e despesas, marca o que foi pago, inteiro ou em partes e por contas diferentes, e vê o saldo das contas mudar só quando o dinheiro se move.
 
-**Situação:** fatia 1 pronta. As fatias 2 e 3 dependem das escolhas do fim deste documento.
+**Situação:** fatia 1 pronta. Ela já segue as escolhas 4 e 5 do fim deste documento, e o cancelamento sem volta da 2. As fatias 2 e 3 esperam a resposta do proprietário.
 
 ## Fatias
 
@@ -70,7 +70,7 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 | Operação | Fatia | Resultado |
 |---|---|---|
 | `POST /api/v1/transactions` | 1 | 201 com `Location`. Exige `Idempotency-Key`. Na fatia 2, aceita `payment` com conta e data, para o que já foi pago |
-| `GET /api/v1/transactions?page=&size=` | 1 | 200 com `items`, `page`, `size`, `totalElements` e `totalPages`. 25 por página, até 100, da data mais nova para a mais antiga e `id` no desempate |
+| `GET /api/v1/transactions?page=&size=` | 1 | 200 com `items`, `page`, `size`, `totalElements` e `totalPages`. 25 por página, até 100, da data mais nova para a mais antiga; no mesmo dia, a criada por último vem antes |
 | `GET /api/v1/transactions/{id}` | 1 | 200 com a transação e, na fatia 2, os pagamentos |
 | `PATCH /api/v1/transactions/{id}` | 1 | 200. Exige `version` |
 | `POST /api/v1/transactions/{id}/cancel` | 1 | 200. Repetir não muda nada |
@@ -87,7 +87,7 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 
 - **V011, fatia 1:** `transactions`, com chave estrangeira `(user_id, category_id, type)` para `categories`. `accounts` ganha `UNIQUE (user_id, id)`, que ainda não existe, para a conta sugerida.
 - **Fatia 2:** `payments`, com a conta do mesmo dono, `journal_entry_id` único e `reversed_at`. Corrigir mantém a linha e troca o lançamento.
-- **Só quando usados:** `parent_transaction_id` (fatia 3), `deleted_at` (F08), `fx_snapshot_id` e `settled_amount` (F13) e `recurrence_id` (recorrência).
+- **Só quando usados:** `source`, a origem (com a importação de CSV ou a recorrência; até lá, toda transação é manual), `parent_transaction_id` (fatia 3), `deleted_at` (F08), `fx_snapshot_id` e `settled_amount` (F13) e `recurrence_id` (recorrência).
 - **Módulos:** `transaction` usa `account`, `category` e `ledger`. Os dois primeiros ganham um método público pequeno cada, sem expor os registros da API.
 
 ## Critérios de aceitação
