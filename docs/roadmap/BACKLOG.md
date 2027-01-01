@@ -49,7 +49,7 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Money, posting/journal, plano de contas, ownership, locks, idempotência e testes de propriedades.
 
 **Tarefas**
-- [ ] F03-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes.
+- [ ] F03-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F03-ledger.md).
 - [ ] F03-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
 - [ ] F03-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
 - [ ] F03-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
