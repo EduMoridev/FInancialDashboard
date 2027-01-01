@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- F04, fatia 1: contas corrente, poupança e investimento com saldo inicial datado, saldo calculado pelo ledger, alerta de saldo negativo e tela `/accounts`.
+- Identidade visual do protótipo registrada no DESIGN_SYSTEM; ainda não aplicada às telas.
 - F03, fatia 2: operações financeiras executadas uma única vez por chave de idempotência.
 - F03, fatia 1: `Money` exato por moeda e ledger de partidas dobradas, com estorno e com equilíbrio, dono, moeda e imutabilidade garantidos no PostgreSQL.
 - Especificação de planejamento v1.0 consolidada em 2026-12-03.
