@@ -181,6 +181,21 @@ class LedgerIT {
         assertNothingPosted();
     }
 
+    /** SET CONSTRAINTS antecipa a conferência do lançamento; o posting incluído depois dela também é conferido. */
+    @Test
+    void databaseChecksPostingsAddedAfterAnEarlyCheck() {
+        assertRefused(() -> {
+            UUID entry = insertEntry(UUID.randomUUID());
+            insertPosting(entry, bank, "DEBIT", "10");
+            insertPosting(entry, equity, "CREDIT", "10");
+            jdbc.sql("SET CONSTRAINTS ALL IMMEDIATE").update();
+            jdbc.sql("SET CONSTRAINTS ALL DEFERRED").update();
+            insertPosting(entry, bank, "DEBIT", "5");
+            return entry;
+        }, "desequilibrado");
+        assertNothingPosted();
+    }
+
     @Test
     void databaseRefusesPostingsAfterTheEntryIsClosed() {
         UUID entry = post(owner, bank, equity, "1");
