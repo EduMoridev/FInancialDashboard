@@ -1,9 +1,13 @@
 package com.finance.ledger;
 
 import com.finance.shared.ApiException;
+import com.finance.shared.Money;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Currency;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -24,11 +28,34 @@ public class Ledger {
         this.jdbc = jdbc;
     }
 
+    /** Devolve a conta que o proprietário já tem com este código ou abre uma. */
     public UUID openAccount(UUID userId, String code, String name, LedgerAccountType type, Currency currency) {
-        UUID id = UUID.randomUUID();
-        jdbc.sql("INSERT INTO ledger_accounts (id, user_id, code, name, type, currency_code) VALUES (?, ?, ?, ?, ?, ?)")
-                .params(id, userId, code, name, type.name(), currency.getCurrencyCode()).update();
-        return id;
+        // Com duas aberturas simultâneas, a segunda espera a primeira e então usa a mesma conta.
+        jdbc.sql("""
+                INSERT INTO ledger_accounts (id, user_id, code, name, type, currency_code) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (user_id, code) DO NOTHING
+                """)
+                .params(UUID.randomUUID(), userId, code, name, type.name(), currency.getCurrencyCode()).update();
+        return jdbc.sql("SELECT id FROM ledger_accounts WHERE user_id = ? AND code = ?").params(userId, code)
+                .query(UUID.class).single();
+    }
+
+    /** Débitos menos créditos de cada conta, na moeda dela. */
+    public Map<UUID, Money> balances(UUID userId, Collection<UUID> accountIds) {
+        if (accountIds.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.sql("""
+                SELECT a.id, a.currency_code,
+                       coalesce(sum(CASE p.side WHEN 'DEBIT' THEN p.amount ELSE -p.amount END), 0) AS balance
+                FROM ledger_accounts a LEFT JOIN ledger_postings p ON p.ledger_account_id = a.id
+                WHERE a.user_id = :userId AND a.id IN (:accountIds)
+                GROUP BY a.id
+                """)
+                .param("userId", userId).param("accountIds", accountIds)
+                .query((row, index) -> Map.entry(row.getObject("id", UUID.class),
+                        new Money(row.getBigDecimal("balance"), Currency.getInstance(row.getString("currency_code")))))
+                .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public UUID post(UUID userId, JournalEntry entry) {
