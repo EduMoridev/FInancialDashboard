@@ -4,7 +4,7 @@ Referências: PRD, BUSINESS_RULES (FIN-001, FIN-002, FIN-008, FIN-009, FIN-012, 
 
 **Objetivo:** o proprietário registra receitas e despesas, marca o que foi pago, inteiro ou em partes e por contas diferentes, e vê o saldo das contas mudar só quando o dinheiro se move.
 
-**Situação:** fatia 1 na `main` (PR #14). Fatia 2 em andamento.
+**Situação:** fatia 1 na `main` (PR #14) e fatia 2 pronta. Falta a fatia 3.
 
 ## Fatias
 
@@ -93,7 +93,8 @@ A primeira linha que se aplica vence. Sem vencimento, nunca fica atrasada. Uma t
 ## Dados
 
 - **V011, fatia 1:** `transactions`, com chave estrangeira `(user_id, category_id, type)` para `categories`. `accounts` ganha `UNIQUE (user_id, id)`, que ainda não existe, para a conta sugerida.
-- **V012, fatia 2:** `payments`, com transação, conta e lançamento do mesmo dono, `journal_entry_id` único e `reversed_at`. Corrigir mantém a linha e troca o lançamento. `accounts` ganha `last_adjustment_date`.
+- **V012, fatia 2:** `accounts` ganha `last_adjustment_date`, preenchida com os ajustes que já existem.
+- **V013, fatia 2:** `payments`, com transação, conta e lançamento do mesmo dono, `journal_entry_id` único e `reversed_at`. Corrigir mantém a linha e troca o lançamento.
 - **Só quando usados:** `source`, a origem (com a importação de CSV ou a recorrência; até lá, toda transação é manual), `parent_transaction_id` (fatia 3), `deleted_at` (F08), `fx_snapshot_id` e `settled_amount` (F13) e `recurrence_id` (recorrência).
 - **Módulos:** `transaction` usa `account`, `category` e `ledger`. Os dois primeiros expõem métodos públicos pequenos, sem os registros da API. A conta contábil da categoria é achada pelo código `category:<id>`.
 
