@@ -10,8 +10,8 @@ Como proprietário, quero que todo movimento de dinheiro vire um lançamento equ
 
 | Fatia | Entrega | Depende de |
 |---|---|---|
-| **1. Ledger** | `Money`, contas contábeis, lançamento e estorno, com as garantias no PostgreSQL | — |
-| 2. Idempotência | `idempotency_records`: repetir a operação devolve o resultado anterior; conteúdo diferente responde 409 (FIN-014) | 1 |
+| 1. Ledger (entregue) | `Money`, contas contábeis, lançamento e estorno, com as garantias no PostgreSQL | — |
+| **2. Idempotência** | `idempotency_records`: repetir a operação devolve o resultado anterior; conteúdo diferente responde 409 (FIN-014) | 1 |
 
 F03 só é concluída com as duas. Não há endpoint nem tela: o ledger é interno, usado a partir de F04, e a API_SPECIFICATION não prevê rota para ele.
 
