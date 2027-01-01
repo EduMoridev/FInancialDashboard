@@ -59,3 +59,5 @@ Conferir se a conta está ativa e só depois lançar permite que um arquivamento
 2. Data de abertura futura é recusada.
 3. Saldo e data de abertura não são editáveis: a correção será por ajuste, na fatia 2.
 4. A lista de contas não é paginada, porque uma pessoa tem poucas contas.
+5. A tela usa o estilo neutro atual, e o tema escuro do protótipo entra em entrega própria, para todas as telas.
+6. O quadro "UI glass" é a referência visual, e a navegação em pílula dele substitui a sidebar.

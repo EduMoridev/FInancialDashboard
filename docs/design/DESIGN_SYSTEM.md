@@ -1,6 +1,6 @@
 # Design system
 
-A identidade visual deriva do protótipo do proprietário, "Dashboard Financeiro — Paleta e Wireframe": https://claude.ai/artifact/SYFUp1AK3JNmWDMWKfYJox. Lido em 2026-12-31. O quadro "UI glass — Visão geral" é a referência das telas. Nome Financial Dashboard é provisório; o protótipo usa "Finanças". Não inventar logotipo nem paleta fora dele.
+A identidade visual deriva do protótipo do proprietário, "Dashboard Financeiro — Paleta e Wireframe": https://claude.ai/artifact/SYFUp1AK3JNmWDMWKfYJox. Lido em 2026-12-31. Referência proposta para as telas: o quadro "UI glass — Visão geral", a confirmar pelo proprietário. Nome Financial Dashboard é provisório; o protótipo usa "Finanças". Não inventar logotipo nem paleta fora dele.
 
 ## Identidade do protótipo (tema escuro)
 
@@ -22,7 +22,7 @@ A identidade visual deriva do protótipo do proprietário, "Dashboard Financeiro
 
 Títulos e valores em Space Grotesk; texto em Inter, com algarismos tabulares. Painéis translúcidos com desfoque e cantos de 17 a 27 px, ícones de traço e navegação em pílula no rodapé.
 
-**Ainda sem definição:** o protótipo só tem tema escuro e a tela Visão geral. Tema claro e demais telas precisam de aprovação. A navegação em pílula diverge da sidebar descrita abaixo; prevalece o protótipo, como já previsto em "Páginas propostas".
+**Ainda sem definição:** o protótipo só tem tema escuro e a tela Visão geral. Tema claro e demais telas precisam de aprovação. A navegação em pílula diverge da sidebar descrita abaixo; qual das duas vale também depende dele.
 
 ## Diretrizes aprovadas
 
