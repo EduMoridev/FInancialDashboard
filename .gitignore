@@ -23,7 +23,6 @@ target/
 # Dados e exportações reais
 *.csv
 !apps/**/src/test/resources/**/*.csv
-!docs/**/*.csv
 backups/
 exports/
 
