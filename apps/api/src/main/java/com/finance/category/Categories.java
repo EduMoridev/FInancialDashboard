@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Categorias do proprietário, em dois níveis: categoria e subcategoria. */
 @Service
-class Categories {
+public class Categories {
 
     private static final String SELECT = """
             SELECT id, parent_id, name, type, version, archived_at IS NOT NULL AS archived FROM categories
@@ -24,6 +24,11 @@ class Categories {
 
     Categories(JdbcClient jdbc) {
         this.jdbc = jdbc;
+    }
+
+    /** Diz se a categoria pode ser escolhida agora para classificar algo deste tipo. */
+    public boolean isSelectable(UUID userId, UUID id, CategoryType type) {
+        return exists("id = ? AND user_id = ? AND type = ? AND archived_at IS NULL", id, userId, type.name());
     }
 
     @Transactional(readOnly = true)

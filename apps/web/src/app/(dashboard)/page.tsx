@@ -5,11 +5,15 @@ export default function HomePage() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Início</h1>
       <p className="mt-2 text-muted">
-        Cadastre e acompanhe o saldo das suas{" "}
+        Registre receitas e despesas em{" "}
+        <Link href="/transactions" className="text-accent underline underline-offset-4">
+          transações
+        </Link>
+        , acompanhe o saldo das suas{" "}
         <Link href="/accounts" className="text-accent underline underline-offset-4">
           contas
         </Link>{" "}
-        e organize receitas e despesas em{" "}
+        e organize tudo em{" "}
         <Link href="/categories" className="text-accent underline underline-offset-4">
           categorias
         </Link>

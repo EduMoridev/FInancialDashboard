@@ -140,6 +140,8 @@ Fonte: respostas do proprietário e decisões de engenharia aprovadas nas etapas
 | 109 | Notificações arquiváveis e excluíveis manualmente |
 | 110 | Atalhos de teclado e command palette |
 
+**Detalhe da decisão 74, em 2027-01-01:** a correção de um pagamento antigo entra na data original, e não no dia em que foi corrigida. Um mês passado pode mudar; o ledger guarda o lançamento antigo, o estorno e o dia da correção.
+
 ## Etapa 04 — Estratégia adicional
 
 - PWA online; hospedagem prioritariamente gratuita, aceitando pequenos custos se necessários (refinada para Render gratuito na etapa 06).

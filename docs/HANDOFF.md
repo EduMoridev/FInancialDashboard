@@ -6,7 +6,7 @@ Atualizado em 2027-01-01. Este arquivo diz onde retomar; as regras continuam nos
 
 Um sistema pessoal de gestão financeira: Next.js em `apps/web`, Java com Spring Boot em `apps/api` e PostgreSQL. Uma feature por vez, na ordem do [BACKLOG](roadmap/BACKLOG.md).
 
-A feature atual é a **F05 — Categorias**: categorias e subcategorias de receita e despesa, para classificar os lançamentos a partir da F06.
+A feature atual é a **F06 — Transações**: receitas e despesas, pagas inteiras ou em partes. Só o pagamento muda o saldo.
 
 ## Onde paramos
 
@@ -17,29 +17,30 @@ A feature atual é a **F05 — Categorias**: categorias e subcategorias de recei
 | F03 Ledger | Concluída e na `main` (PR #9) |
 | F04 Contas | Concluída e na `main` (PRs #10 e #12) |
 | Tema escuro do protótipo | Na `main` (PR #11) |
-| F05 Categorias | Pronta na branch local `feat/f05-categories`, sem PR |
+| F05 Categorias | Concluída e na `main` (PR #13) |
+| F06 Transações, fatia 1 | Pronta na branch local `feat/f06-transactions`, sem PR |
 
-Testes: 25 unitários e 114 de integração na API; 42 no frontend e 16 cenários no navegador.
+Testes: 25 unitários e 143 de integração na API; 46 no frontend e 20 cenários no navegador.
 
 ## Arquivos que mexemos
 
-**Na F05:**
-- API: o módulo `category` (`Categories.java`, `CategoryController.java`), `CategoryIT.java` e a migração `V010`
-- Frontend: a pasta `categories/` e os links em `layout.tsx` e `page.tsx` de `(dashboard)`
-- `src/lib/use-submission.tsx`: o envio comum dos formulários saiu da pasta `accounts/`
-- `e2e/categories.spec.ts`
+**Na F06, fatia 1:**
+- API: o módulo `transaction` (`Transactions.java`, `TransactionController.java`), `TransactionIT.java` e a migração `V011`
+- API: `Accounts` e `Categories` ganharam um método público cada, para a transação conferir a escolha
+- Frontend: a pasta `transactions/` e os links em `layout.tsx` e `page.tsx` de `(dashboard)`
+- `e2e/transactions.spec.ts`. O `identity.spec.ts` agora devolve a senha original no fim
 
-As entregas anteriores estão na aba **Files changed** dos PRs #10, #11 e #12.
+As entregas anteriores estão na aba **Files changed** dos PRs #10 a #13.
 
 ## Arquivos que estamos mexendo
 
-Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o módulo `transaction`: receitas, despesas e pagamentos.
+Nenhum: não há alteração pela metade. A fatia 2 da F06 cria a tabela `payments` (`V012`) e mexe em `Transactions.java` e na tela `/transactions/{id}`.
 
 ## Próximo passo
 
-1. Abrir o PR da F05 e, com o CI verde, integrar com **Rebase and merge**.
-2. O proprietário responde às escolhas em "A confirmar", no fim das especificações da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md).
-3. Com a F05 na `main`, marcá-la como concluída no backlog e especificar a F06 (transações) em branch nova, a partir de `origin/main` atualizada. Antes, ler a P-05 em [OPEN_ITEMS](product/OPEN_ITEMS.md): ela trata das datas de correções retroativas.
+1. Abrir o PR da fatia 1 da F06 e, com o CI verde, integrar com **Rebase and merge**.
+2. O proprietário responde às escolhas em "A confirmar" da [F06](features/F06-transactions.md). A fatia 2 depende delas. As da [F04](features/F04-accounts.md) e da [F05](features/F05-categories.md) também estão em aberto.
+3. Implementar a fatia 2 da F06 em branch nova, a partir de `origin/main`: pagar, corrigir na data original e estornar.
 
 ## O que evitar
 
@@ -50,7 +51,7 @@ Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o mód
 - Usar `float`, `double` ou `Number()` com dinheiro. É `Money` no Java e texto na API e no navegador.
 - Aceitar outra moeda antes da política de câmbio (P-04).
 - Conferir se a conta está ativa sem travar a linha dela antes. O motivo está na especificação da F04.
-- Classificar um lançamento com categoria arquivada ou de outro tipo. A F06 precisa conferir isso ao gravar.
+- Usar `Accounts.isActive` antes de um pagamento: ele não trava a conta, e só serve para a conta sugerida.
 - Criar a chave de idempotência dentro do envio do formulário. Ela nasce com o formulário e só muda depois do sucesso ou do erro 409.
 
 **Testes**
@@ -58,7 +59,6 @@ Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o mód
 - Rodar `typecheck` junto com `build`, ou `lint` junto com `e2e`: um apaga arquivos que o outro está lendo.
 - Medir ou capturar a tela antes de ela sair de "Conectando ao servidor".
 - Buscar por texto nos testes de categorias: o nome de uma também aparece nas listas de opções das outras.
-- Rodar um cenário novo depois do `identity.spec.ts`: ele troca a senha da conta de teste.
 - Confiar só no axe para contraste: ele não avalia texto sobre degradê. Meça os pixels.
 
 **Telas**
@@ -75,7 +75,7 @@ Nenhum: não há alteração pela metade. A próxima feature, a F06, cria o mód
 ## O que ler antes de continuar
 
 1. [AGENTS.md](../AGENTS.md) e [CONTRIBUTING.md](../CONTRIBUTING.md): regras de trabalho.
-2. [F05-categories.md](features/F05-categories.md) e [F04-accounts.md](features/F04-accounts.md): regras, contratos e as escolhas a confirmar.
+2. [F06-transactions.md](features/F06-transactions.md), [F05-categories.md](features/F05-categories.md) e [F04-accounts.md](features/F04-accounts.md): regras, contratos e as escolhas a confirmar.
 3. [BUSINESS_RULES.md](business/BUSINESS_RULES.md): FIN-001, FIN-010 e FIN-014.
 4. [F03-ledger.md](features/F03-ledger.md): como o ledger e a idempotência funcionam.
 5. [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md): cores e fontes do protótipo.

@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Contas do proprietário. O saldo vem sempre do ledger. */
 @Service
-class Accounts {
+public class Accounts {
 
     private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
     private static final LocalDate OLDEST_OPENING = LocalDate.of(1900, 1, 1);
@@ -46,6 +46,12 @@ class Accounts {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.idempotency = idempotency;
+    }
+
+    /** Diz se a conta existe, é deste dono e não está arquivada. */
+    public boolean isActive(UUID userId, UUID id) {
+        return jdbc.sql("SELECT EXISTS (SELECT FROM accounts WHERE user_id = ? AND id = ? AND archived_at IS NULL)")
+                .params(userId, id).query(Boolean.class).single();
     }
 
     @Transactional

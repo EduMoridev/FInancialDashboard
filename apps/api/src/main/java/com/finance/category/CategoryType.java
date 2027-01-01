@@ -1,5 +1,6 @@
 package com.finance.category;
 
-enum CategoryType {
+/** Também é o tipo da transação: o banco exige que os dois sejam iguais. */
+public enum CategoryType {
     INCOME, EXPENSE
 }
