@@ -1,6 +1,6 @@
 # Estratégia de testes
 
-TDD Red/Green/Refactor obrigatório para motores financeiros, pragmático para UI. BDD Given/When/Then em specs; sem Cucumber obrigatório. Backend JUnit, Mockito, AssertJ, jqwik, Testcontainers PostgreSQL real (não H2), MockMvc, WireMock, ArchUnit, Modulith Test, JaCoCo. Frontend Vitest, RTL, MSW, Playwright, axe-core; Storybook posterior. Fixtures exclusivamente fictícias; relógio injetável para datas/recorrências; taxas e Gmail simulados; não depender de serviços reais no CI.
+TDD Red/Green/Refactor obrigatório para motores financeiros, pragmático para UI. BDD Given/When/Then em specs; sem Cucumber obrigatório. Backend JUnit, Mockito, AssertJ, Testcontainers PostgreSQL real (não H2), MockMvc, WireMock, ArchUnit, Modulith Test, JaCoCo. Frontend Vitest, RTL, MSW, Playwright, axe-core; Storybook posterior. Fixtures exclusivamente fictícias; relógio injetável para datas/recorrências; taxas e Gmail simulados; não depender de serviços reais no CI.
 
 | Componente | Meta cobertura de linhas |
 |---|---:|
@@ -10,7 +10,7 @@ TDD Red/Green/Refactor obrigatório para motores financeiros, pragmático para U
 | Frontend lógica/hooks | 75% |
 | Jornadas críticas | Todas em E2E |
 
-Cobertura não substitui assertions de comportamento, branches, testes de concorrência e propriedades. jqwik: gerar 1..1.000.000 centavos e 1..120 parcelas, rejeitar contagem maior que unidades mínimas, somar exatamente; testar moedas 0/2/3 casas e taxas zero, datas 29/30/31, meses bissextos, reversões e concorrência.
+Cobertura não substitui assertions de comportamento, branches, testes de concorrência e propriedades. Propriedades em JUnit puro com semente fixa (ADR-019): gerar 1..1.000.000 centavos e 1..120 parcelas, rejeitar contagem maior que unidades mínimas, somar exatamente; testar moedas 0/2/3 casas e taxas zero, datas 29/30/31, meses bissextos, reversões e concorrência.
 
 ## Quality gates
 

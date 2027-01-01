@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- F03, fatia 2: operações financeiras executadas uma única vez por chave de idempotência.
 - F03, fatia 1: `Money` exato por moeda e ledger de partidas dobradas, com estorno e com equilíbrio, dono, moeda e imutabilidade garantidos no PostgreSQL.
 - Especificação de planejamento v1.0 consolidada em 2026-12-03.
 - Nenhuma release de software criada por este pacote; iniciar F01 e seguir roadmap.

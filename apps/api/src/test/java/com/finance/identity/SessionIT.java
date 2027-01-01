@@ -2,6 +2,7 @@ package com.finance.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.finance.shared.Sha256;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.util.UUID;
