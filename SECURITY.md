@@ -28,4 +28,4 @@ Cache somente estáticos públicos e offline genérico, sem respostas financeira
 
 ## Divulgação de vulnerabilidades
 
-Não publicar detalhes de dados pessoais ou credenciais em Issues públicas. Canal privado a definir antes de tornar repo público. Segurança crítica bloqueia release. Ver [testes](docs/testing/TESTING.md) e [pendências](docs/product/OPEN_ITEMS.md).
+Não publicar detalhes de dados pessoais ou credenciais em Issues públicas. Canal privado a definir antes de tornar repo público. Segurança crítica bloqueia release.

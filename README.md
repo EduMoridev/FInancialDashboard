@@ -7,16 +7,12 @@ Sistema privado de gestão financeira pessoal, web e PWA online, com Next.js e J
 ## Comece aqui
 
 1. [AGENTS.md](AGENTS.md) — instruções obrigatórias de implementação.
-2. [Registro das decisões](docs/product/DECISION_REGISTER.md) — respostas originais e decisões delegadas.
-3. [PRD](docs/product/PRD.md) e [catálogo](docs/product/FEATURES.md).
-4. [Regras financeiras](docs/business/BUSINESS_RULES.md).
-5. [Arquitetura](docs/architecture/ARCHITECTURE.md), [stack](docs/architecture/TECH_STACK.md), [ADRs](docs/architecture/adr/README.md).
-6. [Banco](docs/database/DATABASE.md), [dicionário](docs/database/DATA_DICTIONARY.md), [API](docs/api/API_SPECIFICATION.md).
-7. [Interface](docs/design/DESIGN_SYSTEM.md) e [fluxos](docs/design/USER_FLOWS.md).
-8. [Segurança](SECURITY.md), [infraestrutura](docs/infrastructure/INFRASTRUCTURE.md), [backup](docs/infrastructure/BACKUP_AND_RECOVERY.md).
-9. [Contribuição](CONTRIBUTING.md), [testes](docs/testing/TESTING.md), [aceitação](docs/testing/ACCEPTANCE_CRITERIA.md).
-10. [Roadmap](docs/roadmap/ROADMAP.md), [backlog](docs/roadmap/BACKLOG.md), [pendências](docs/product/OPEN_ITEMS.md).
-11. [Prompt mestre](MASTER_PROMPT.md) e [diagramas](docs/architecture/diagrams/README.md).
+2. [Segurança](SECURITY.md) — política de segurança e privacidade.
+3. [Contribuição](CONTRIBUTING.md) — fluxo de trabalho e critérios de pronto.
+4. [Prompt mestre](MASTER_PROMPT.md) — texto inicial para agentes de programação.
+5. [Histórico de mudanças](CHANGELOG.md).
+
+A documentação detalhada (requisitos, regras financeiras, arquitetura, banco e design) fica em `docs/`, só no computador do proprietário.
 
 ## Ambiente pretendido
 
@@ -30,11 +26,11 @@ Testes E2E: em `apps/api`, `./mvnw package -DskipTests`; em `apps/web`, `pnpm bu
 apps/web/                 # Next.js
 apps/api/                 # Spring Boot
 contracts/openapi/        # contrato gerado e versionado
-docs/                     # documentação deste pacote
+docs/                     # documentação local, fora do Git
 infrastructure/           # deploy e backup
 scripts/                  # automações
 bruno/                    # coleção REST
 .github/                  # CI e templates
 ```
 
-Extraia o ZIP na raiz do repositório. Faça revisão de conflitos antes de sobrescrever documentação existente. Não copie segredos ou dados financeiros reais para Git. Licença ainda não definida; repositório público desde o desenvolvimento (ver registro de decisões).
+Extraia o ZIP na raiz do repositório. Faça revisão de conflitos antes de sobrescrever documentação existente. Não copie segredos ou dados financeiros reais para Git. Licença ainda não definida; repositório público desde o desenvolvimento.
