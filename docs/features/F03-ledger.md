@@ -39,6 +39,7 @@ Os demais campos do dicionário entram com a feature que os usar: `active` (F04)
 
 - Moeda obrigatória em `ledger_accounts`; o dicionário a deixa opcional. Assim, toda conta tem saldo em uma única moeda, e contas de patrimônio, receita e despesa ficam em BRL.
 - A origem de um lançamento não é única: editar um pagamento estorna e relança a mesma origem.
+- Testes de propriedades em JUnit puro, com sorteio de semente fixa, no lugar do `jqwik` previsto em TECH_STACK. A versão 1.10.2 ainda exige o JUnit Platform 1.x (o projeto usa a 6.1), e os [mantenedores](https://jqwik.net/release-notes.html) declaram que ele não deve ser usado por agentes de IA (consultado em 2026-12-31).
 
 ## Cenários
 
