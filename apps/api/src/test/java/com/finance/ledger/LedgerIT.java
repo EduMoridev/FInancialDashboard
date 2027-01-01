@@ -4,12 +4,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.finance.IntegrationTest;
+import com.finance.shared.ApiException;
 import com.finance.shared.Money;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Currency;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,6 +99,75 @@ class LedgerIT {
         assertNothingPosted();
     }
 
+    @Test
+    void reversalUndoesTheEffectAndKeepsTheOriginal() {
+        post(owner, bank, equity, "100.00");
+        UUID entry = post(owner, bank, equity, "23.45");
+
+        UUID reversal = reverse(owner, entry);
+
+        assertThat(balance(bank)).isEqualByComparingTo("100.00");
+        assertThat(balance(equity)).isEqualByComparingTo("-100.00");
+        assertThat(jdbc.sql("SELECT reversal_of FROM journal_entries WHERE id = ?").param(reversal).query(UUID.class)
+                .single()).isEqualTo(entry);
+        assertThat(postings(entry)).isEqualTo(2);
+    }
+
+    @Test
+    void refusesToReverseTwiceOrForAnotherOwner() {
+        UUID entry = post(owner, bank, equity, "1");
+
+        assertThatThrownBy(() -> reverse(newOwner(), entry)).isInstanceOfSatisfying(ApiException.class,
+                ex -> assertThat(ex.getStatusCode().value()).isEqualTo(404));
+        reverse(owner, entry);
+        assertThatThrownBy(() -> reverse(owner, entry)).isInstanceOfSatisfying(ApiException.class,
+                ex -> assertThat(ex.getStatusCode().value()).isEqualTo(409));
+        assertThat(balance(bank)).isZero();
+    }
+
+    @Test
+    void onlyOneOfTwoSimultaneousReversalsWins() throws Exception {
+        UUID entry = post(owner, bank, equity, "1");
+        CyclicBarrier start = new CyclicBarrier(2);
+        Callable<Boolean> attempt = () -> {
+            start.await();
+            try {
+                reverse(owner, entry);
+                return true;
+            } catch (ApiException ex) {
+                return false;
+            }
+        };
+        try (ExecutorService threads = Executors.newFixedThreadPool(2)) {
+            List<Boolean> results = new ArrayList<>();
+            for (Future<Boolean> result : threads.invokeAll(List.of(attempt, attempt))) {
+                results.add(result.get());
+            }
+            assertThat(results).containsExactlyInAnyOrder(true, false);
+        }
+        assertThat(balance(bank)).isZero();
+    }
+
+    /** Propriedade: estornar tudo, em qualquer ordem, zera todas as contas. */
+    @Test
+    void reversingEverythingLeavesNoBalance() {
+        Random random = new Random(20261231);
+        UUID expense = openAccount(owner, "EXPENSE", LedgerAccountType.EXPENSE);
+        List<UUID> accounts = List.of(bank, equity, expense);
+        List<UUID> entries = new ArrayList<>();
+        for (int i = 0; i < 50; i++) {
+            int debit = random.nextInt(3);
+            entries.add(post(owner, accounts.get(debit), accounts.get((debit + 1 + random.nextInt(2)) % 3),
+                    BigDecimal.valueOf(random.nextInt(1, 1_000_000), 2).toString()));
+        }
+        assertThat(accounts).anySatisfy(account -> assertThat(balance(account)).isNotZero());
+
+        Collections.shuffle(entries, random);
+        entries.forEach(entry -> reverse(owner, entry));
+
+        assertThat(accounts).allSatisfy(account -> assertThat(balance(account)).isZero());
+    }
+
     /** SQL direto, sem passar pela aplicação: a última garantia é do banco. */
     @Test
     void databaseRefusesEmptyAndUnbalancedEntries() {
@@ -148,6 +226,10 @@ class LedgerIT {
 
     private UUID post(UUID user, UUID debit, UUID credit, String value) {
         return transaction.execute(status -> ledger.post(user, entry(debit, credit, value)));
+    }
+
+    private UUID reverse(UUID user, UUID entry) {
+        return transaction.execute(status -> ledger.reverse(user, entry, TODAY));
     }
 
     private static JournalEntry entry(UUID debit, UUID credit, String value) {
