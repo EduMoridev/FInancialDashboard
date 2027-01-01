@@ -15,24 +15,24 @@ export default async function AccountsPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Contas</h1>
       <AccountForm today={today()} />
       {accounts.length === 0 ? (
-        <p className="mt-8 text-neutral-600">Nenhuma conta cadastrada ainda.</p>
+        <p className="mt-8 text-muted">Nenhuma conta cadastrada ainda.</p>
       ) : (
-        <ul aria-label="Suas contas" className="mt-8 divide-y divide-neutral-200 border-y border-neutral-200">
+        <ul aria-label="Suas contas" className="mt-8 divide-y divide-border border-y border-border">
           {accounts.map((account) => {
             const negative = account.balance.value.startsWith("-");
             return (
               <li key={account.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4">
                 <div className="min-w-0">
                   <p className="font-medium wrap-anywhere">{account.name}</p>
-                  <p className="text-sm text-neutral-600">
+                  <p className="text-sm text-muted">
                     {accountTypes[account.type]} · saldo inicial em {formatDate(account.openingDate)}
                   </p>
                 </div>
                 <div className="ml-auto text-right">
-                  <p className={`text-lg font-semibold tabular-nums ${negative ? "text-red-700" : ""}`}>
+                  <p className={`font-display text-lg font-semibold tabular-nums ${negative ? "text-danger" : ""}`}>
                     {formatMoney(account.balance)}
                   </p>
-                  {negative && <p className="text-sm text-red-700">Saldo negativo</p>}
+                  {negative && <p className="text-sm text-danger">Saldo negativo</p>}
                 </div>
               </li>
             );
