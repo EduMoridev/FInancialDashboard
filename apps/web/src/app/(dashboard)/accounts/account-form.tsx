@@ -8,6 +8,7 @@ import { offline, serverUnavailable } from "@/lib/api/login";
 import { accountTypes, type AccountType } from "./account-types";
 
 const labelClass = "flex flex-col gap-1 text-sm";
+const fieldClass = `${inputClass} min-h-11`;
 
 export function AccountForm({ today }: { today: string }) {
   const router = useRouter();
@@ -60,11 +61,11 @@ export function AccountForm({ today }: { today: string }) {
         <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className={labelClass}>
             Nome
-            <input name="name" required maxLength={100} autoComplete="off" className={inputClass} />
+            <input name="name" required maxLength={100} autoComplete="off" className={fieldClass} />
           </label>
           <label className={labelClass}>
             Tipo
-            <select name="type" className={`${inputClass} min-h-11`}>
+            <select name="type" className={fieldClass}>
               {Object.entries(accountTypes).map(([type, label]) => (
                 <option key={type} value={type}>
                   {label}
@@ -80,7 +81,7 @@ export function AccountForm({ today }: { today: string }) {
               step="0.01"
               required
               aria-describedby="opening-balance-hint"
-              className={inputClass}
+              className={fieldClass}
             />
             <span id="opening-balance-hint" className="text-neutral-600">
               Use o sinal de menos se a conta estiver devendo.
@@ -95,7 +96,7 @@ export function AccountForm({ today }: { today: string }) {
               min="1900-01-01"
               max={today}
               defaultValue={today}
-              className={inputClass}
+              className={fieldClass}
             />
           </label>
           <button

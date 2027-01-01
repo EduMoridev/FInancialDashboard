@@ -57,6 +57,7 @@ test("repetir depois de perder a resposta não abre outra conta", async ({ page 
 test("a tela é acessível e cabe em 360 px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page, "Investimento fictício com um nome bem comprido para a tela", "Investimento", "9999999999999999.99");
+  await expect(accounts(page).filter({ hasText: "R$ 9.999.999.999.999.999,99" })).toBeVisible();
 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
