@@ -11,11 +11,14 @@ export async function lastEmail(): Promise<string> {
   return (await (await fetch(`${fakeGoogle}/last-email`)).json()).text;
 }
 
+/** Devolve só os valores, um por linha. */
 export function sql(statement: string) {
-  execFileSync("docker", [
+  return execFileSync("docker", [
     ...["compose", "-f", "e2e/compose.yml", "exec", "-T", "postgres"],
-    ...["psql", "-U", "finance_dev", "-d", "finance", "-v", "ON_ERROR_STOP=1", "-c", statement],
-  ]);
+    ...["psql", "-U", "finance_dev", "-d", "finance", "-v", "ON_ERROR_STOP=1", "-Atc", statement],
+  ])
+    .toString()
+    .trim();
 }
 
 export async function login(page: Page, password = owner.password) {

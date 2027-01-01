@@ -2,6 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { lastEmail, login, owner, sql } from "./fixtures";
 
+// A recuperação troca a senha; no fim ela volta, porque os outros arquivos entram com a original.
+let password: string;
+test.beforeAll(() => {
+  password = sql("SELECT password_hash FROM users");
+});
+test.afterAll(() => {
+  sql(`UPDATE users SET password_hash = '${password}'`);
+});
+
 test.beforeEach(() => {
   sql("DELETE FROM spring_session; DELETE FROM login_attempts; DELETE FROM user_settings; DELETE FROM auth_identities");
 });
@@ -118,7 +127,6 @@ test("as telas são acessíveis e cabem em 360 px", async ({ page }) => {
   await check();
 });
 
-// Por último: troca a senha, que só volta à original quando a API reinicia.
 test("recupera a senha pelo link do e-mail", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", { name: "Esqueci minha senha" }).click();
