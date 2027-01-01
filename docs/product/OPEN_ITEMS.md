@@ -8,7 +8,7 @@ As decisões anteriores estão consolidadas, mas não equivalem a software pront
 | P-02 | Compatibilidade versões exatas, BOM, dependências/licenças | spike Foundation e lockfiles |
 | P-03 | CSV de seis bancos: layouts reais, encoding, sinais e IDs | amostras anonimizadas antes de declarar suporte |
 | P-04 | Política FX: custo histórico, ganho realizado, taxa manual e arredondamento | exemplos e testes antes de transferências multimoeda; validar escala da API |
-| P-05 | Datas contábeis de correções retroativas, exclusão e restauração de agregados pagos | definir efeito histórico vs data de correção, manter auditoria e recálculo |
+| P-05 | Datas contábeis de exclusão e restauração de agregados pagos (F08). Correção de pagamento decidida em 2027-01-01: data original | definir efeito histórico vs data de correção, manter auditoria e recálculo |
 | P-06 | Dia exato de fechamento, fuso e feriados, antecipações reais de banco | regras determinísticas/fixtures por instituição; permitir conciliação |
 | P-07 | Atribuição por categoria de caixa em faturas parcialmente pagas | não confundir pagamento da fatura com quitação de compra; definir rateio ou categoria não alocada |
 | P-08 | Consumo elegível e fechamento de renda percentual no orçamento | fixtures de parcelas, pagamentos e sobras; recálculo determinístico |
