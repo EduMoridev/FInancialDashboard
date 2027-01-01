@@ -87,13 +87,15 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** CRUD árvore, ciclo proibido, arquivo e seletor reutilizável.
 
 **Tarefas**
-- [ ] F05-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F05-categories.md).
-- [ ] F05-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
-- [ ] F05-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
-- [ ] F05-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
-- [ ] F05-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
+- [x] F05-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F05-categories.md).
+- [x] F05-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
+- [x] F05-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
+- [x] F05-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
+- [x] F05-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
 
 **Aceitação:** Hierarquia sem ciclos; classificação por proprietário. Evidência de teste e DoD obrigatórios.
+
+**Concluída em 2027-01-01** (PR #13, commit 49e6f59). Evidência: [api-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53211351983), [web-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53211351542) e [e2e](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53211351604) verdes; 25 testes unitários, 114 de integração, 42 do frontend e 16 cenários no navegador. Cor e ícone ficaram para depois, e o seletor de categoria dos lançamentos nasce na F06.
 
 ## F06 — Transações
 
