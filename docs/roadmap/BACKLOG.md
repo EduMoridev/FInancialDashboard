@@ -49,13 +49,15 @@ Status inicial: planejado (nenhuma issue criada). IDs estáveis; milestones SemV
 **Especificação:** Money, posting/journal, plano de contas, ownership, locks, idempotência e testes de propriedades.
 
 **Tarefas**
-- [ ] F03-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F03-ledger.md).
-- [ ] F03-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
-- [ ] F03-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
-- [ ] F03-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
-- [ ] F03-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
+- [x] F03-01: Detalhar regras, casos extremos, critérios BDD e contrato; resolver pendências relevantes. Ver [especificação](../features/F03-ledger.md).
+- [x] F03-02: Implementar migração/modelo e constraints se aplicável; teste de domínio primeiro para cálculos.
+- [x] F03-03: Implementar caso de uso, segurança, persistência e endpoint/contrato quando aplicável.
+- [x] F03-04: Implementar interface/integrar tipos e estados quando aplicável; preservar protótipo.
+- [x] F03-05: Testar integração, concorrência e E2E conforme risco; atualizar docs e abrir PR.
 
 **Aceitação:** Débito=crédito em BRL; operações atômicas e reversíveis. Evidência de teste e DoD obrigatórios.
+
+**Concluída em 2026-12-31** (commit 2346467). Evidência: [api-ci](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53060918729) e [e2e](https://github.com/EduMoridev/FInancialDashboard/actions/runs/53060918746) verdes; 25 testes unitários e 65 de integração. Sem tela nem endpoint: o ledger é interno. Adiados com aprovação do proprietário: catálogo de moedas (F13) e contas contábeis padrão (F04).
 
 ## F04 — Contas
 
