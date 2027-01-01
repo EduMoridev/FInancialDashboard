@@ -133,4 +133,6 @@ Já no código, sem objeção até aqui:
 
 Para a fatia 3:
 
-4. **Filtro por conta** mostra o que foi pago por ela, e não a conta sugerida.
+4. **Filtro por conta** mostra o que foi pago ou recebido por ela, e não a conta sugerida. O que ainda não foi pago não aparece nele.
+5. **Valor dos juros e da multa** é digitado, com o que foi cobrado. O cálculo automático fica para depois.
+6. **Pagamento separado:** a despesa de juros ou multa tem o próprio pagamento, e o valor da original não muda.
