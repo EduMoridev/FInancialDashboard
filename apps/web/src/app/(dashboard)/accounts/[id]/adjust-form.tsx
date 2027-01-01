@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { inputClass, primaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
-import { useSubmission } from "../use-submission";
+import { useSubmission } from "@/lib/use-submission";
 
 export function AdjustForm({ id }: { id: string }) {
   // A mesma chave em toda nova tentativa: se a resposta se perder, repetir não ajusta de novo.
