@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- F06, fatia 1: receitas e despesas com vencimento, categoria, conta sugerida e prazo calculado pelas datas; lista em páginas, edição, cancelamento e tela `/transactions`. Ainda sem pagamentos, então nenhum saldo muda.
 - F05: categorias e subcategorias de receita e despesa, com nome único entre as ativas, sem ciclos, arquivo no lugar de exclusão e tela `/categories`.
 - F04, fatia 2: ajuste de saldo por lançamento identificado, edição de nome e tipo, arquivo só com saldo zero e recusa, no PostgreSQL, de lançamento em conta arquivada.
 - F04, fatia 1: contas corrente, poupança e investimento com saldo inicial datado, saldo calculado pelo ledger, alerta de saldo negativo e tela `/accounts`.
