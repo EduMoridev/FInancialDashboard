@@ -43,11 +43,11 @@ Quem recebe o cabeçalho `Idempotency-Key` (a partir de F04) exige a chave, com 
 - `ledger_accounts`: `code` único por proprietário, tipo ASSET, LIABILITY, EQUITY, INCOME ou EXPENSE, e moeda obrigatória.
 - `journal_entries`: data do negócio, origem (`source_type`, `source_id`), `reversal_of`, `memo` e `posted_at`.
 - `ledger_postings`: lado, valor na moeda da conta e valor em BRL.
-- `idempotency_records`: usuário, operação, chave, hash do conteúdo e id do resultado. O `status` do dicionário não é necessário, porque um registro só existe quando a operação terminou.
+- `idempotency_records`: usuário, operação, chave, hash do conteúdo e id do resultado. Sem o `status` previsto antes, porque um registro só existe quando a operação terminou.
 
 Os demais campos do dicionário entram com a feature que os usar: `active` (F04), `correlation_id` (F08) e `fx_snapshot_id` (F13).
 
-**Confirmado pelo proprietário em 2026-12-31**, além do adiamento desses campos:
+**Confirmado pelo proprietário em 2026-12-31**, além do adiamento desses campos, do catálogo de moedas e das contas padrão:
 
 - Moeda obrigatória em `ledger_accounts`. Assim, toda conta tem saldo em uma única moeda, e contas de patrimônio, receita e despesa ficam em BRL.
 - A origem de um lançamento não é única: editar um pagamento estorna e relança a mesma origem.
