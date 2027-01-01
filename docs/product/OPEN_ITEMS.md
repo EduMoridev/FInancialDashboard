@@ -4,7 +4,7 @@ As decisões anteriores estão consolidadas, mas não equivalem a software pront
 
 | ID | Pendência | Gate / tratamento |
 |---|---|---|
-| P-01 | Protótipo lido em 2026-12-31: paleta escura, fontes e a tela Visão geral registradas no DESIGN_SYSTEM; faltam tema claro, demais telas e nome definitivo | aplicar o tema escuro em entrega própria; aprovar tema claro com o proprietário |
+| P-01 | Tema escuro do protótipo aplicado a todas as telas em 2027-01-01; faltam tema claro, navegação (pílula ou sidebar), telas além da Visão geral e nome definitivo | aprovar cada um com o proprietário |
 | P-02 | Compatibilidade versões exatas, BOM, dependências/licenças | spike Foundation e lockfiles |
 | P-03 | CSV de seis bancos: layouts reais, encoding, sinais e IDs | amostras anonimizadas antes de declarar suporte |
 | P-04 | Política FX: custo histórico, ganho realizado, taxa manual e arredondamento | exemplos e testes antes de transferências multimoeda; validar escala da API |

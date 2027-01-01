@@ -204,4 +204,4 @@ Scenario: Mutação sem CSRF
 - **Falta validar com o Google real**, com credenciais criadas pelo proprietário. Os testes usam um provedor falso que assina os tokens. Em 2026-12-31, os endereços usados responderam a credenciais fictícias com `invalid_client`, no formato que os testes simulam.
 - **Falta validar o envio com o Gmail real** (P-11), com as credenciais do proprietário. Os testes simulam a API do Google.
 - Não há botão para desvincular; por ora só é possível trocar a conta.
-- Identidade visual (P-01): a tela de login é neutra.
+- Identidade visual (P-01): o login usa o tema escuro do protótipo; falta o tema claro.

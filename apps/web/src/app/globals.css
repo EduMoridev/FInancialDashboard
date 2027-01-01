@@ -1,1 +1,38 @@
 @import "tailwindcss";
+
+/* Tema escuro do protótipo (docs/design/DESIGN_SYSTEM.md). */
+@theme {
+  --color-background: #111217;
+  --color-surface: #181a21;
+  --color-surface-2: #20232c;
+  --color-border: #2c303b;
+  --color-control: #667285;
+  --color-foreground: #ffffff;
+  --color-muted: #a7b0bc;
+  --color-primary: #dfe5eb;
+  --color-accent: #6ea8fe;
+  --color-danger: #f4775a;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Calendário, listas e preenchimento automático do navegador também ficam escuros. */
+    color-scheme: dark;
+  }
+
+  body {
+    background:
+      radial-gradient(420px circle at 140px 100px, rgb(223 229 235 / 0.14), transparent) no-repeat,
+      radial-gradient(460px circle at calc(100% - 160px) calc(100% - 80px), rgb(110 168 254 / 0.2), transparent) no-repeat,
+      var(--color-background);
+  }
+
+  h1 {
+    @apply font-display;
+  }
+}

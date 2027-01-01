@@ -2,13 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui/classes";
+import { inputClass, primaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
 import { offline, serverUnavailable } from "@/lib/api/login";
 import { accountTypes, type AccountType } from "./account-types";
 
 const labelClass = "flex flex-col gap-1 text-sm";
-const fieldClass = `${inputClass} min-h-11`;
 
 export function AccountForm({ today }: { today: string }) {
   const router = useRouter();
@@ -54,18 +53,18 @@ export function AccountForm({ today }: { today: string }) {
 
   return (
     <div className="mt-4">
-      <details>
-        <summary className={`${secondaryButtonClass} inline-flex min-h-11 cursor-pointer items-center`}>
+      <details className="group">
+        <summary className={`${primaryButtonClass} cursor-pointer group-open:bg-surface-2 group-open:text-foreground`}>
           Nova conta
         </summary>
         <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className={labelClass}>
             Nome
-            <input name="name" required maxLength={100} autoComplete="off" className={fieldClass} />
+            <input name="name" required maxLength={100} autoComplete="off" className={inputClass} />
           </label>
           <label className={labelClass}>
             Tipo
-            <select name="type" className={fieldClass}>
+            <select name="type" className={inputClass}>
               {Object.entries(accountTypes).map(([type, label]) => (
                 <option key={type} value={type}>
                   {label}
@@ -81,9 +80,9 @@ export function AccountForm({ today }: { today: string }) {
               step="0.01"
               required
               aria-describedby="opening-balance-hint"
-              className={fieldClass}
+              className={inputClass}
             />
-            <span id="opening-balance-hint" className="text-neutral-600">
+            <span id="opening-balance-hint" className="text-muted">
               Use o sinal de menos se a conta estiver devendo.
             </span>
           </label>
@@ -96,20 +95,20 @@ export function AccountForm({ today }: { today: string }) {
               min="1900-01-01"
               max={today}
               defaultValue={today}
-              className={fieldClass}
+              className={inputClass}
             />
           </label>
           <button
             type="submit"
             disabled={pending}
-            className={`${primaryButtonClass} min-h-11 justify-self-start sm:col-span-2`}
+            className={`${primaryButtonClass} justify-self-start sm:col-span-2`}
           >
             {pending ? "Criando…" : "Criar conta"}
           </button>
         </form>
       </details>
       {result && (
-        <p role={result.error ? "alert" : "status"} className={`mt-3 text-sm ${result.error ? "text-red-700" : ""}`}>
+        <p role={result.error ? "alert" : "status"} className={`mt-3 text-sm ${result.error ? "text-danger" : ""}`}>
           {result.text}
         </p>
       )}

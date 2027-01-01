@@ -27,11 +27,11 @@ export function GoogleAccount({ email, linked, failed }: { email: string; linked
 
   return (
     <>
-      <p className="mt-1 text-sm text-neutral-600">
+      <p className="mt-1 text-sm text-muted">
         {linked ? "Conta vinculada: você pode entrar com o Google." : "Nenhuma conta vinculada."}
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {error}
         </p>
       )}

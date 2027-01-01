@@ -1,13 +1,15 @@
 "use client";
 
+import { secondaryButtonClass } from "@/components/ui/classes";
+
 export default function AppError() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col items-start gap-4 p-6">
+    <main className="mx-auto flex w-full max-w-4xl flex-col items-start gap-4 p-6">
       <p role="alert">Não foi possível falar com o servidor. Ele pode estar iniciando.</p>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="rounded-md border border-neutral-500 px-4 py-2 font-medium"
+        className={secondaryButtonClass}
       >
         Tentar novamente
       </button>

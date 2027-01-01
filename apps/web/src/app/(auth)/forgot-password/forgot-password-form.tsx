@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { inputClass, primaryButtonClass } from "@/components/ui/classes";
+import { inputClass, linkClass, primaryButtonClass } from "@/components/ui/classes";
 import { api } from "@/lib/api/client";
 import { offline, serverUnavailable, tooManyAttempts } from "@/lib/api/login";
 
@@ -42,7 +42,7 @@ export function ForgotPasswordForm() {
             <input name="email" type="email" autoComplete="username" required maxLength={255} className={inputClass} />
           </label>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-danger">
               {error}
             </p>
           )}
@@ -51,7 +51,7 @@ export function ForgotPasswordForm() {
           </button>
         </form>
       )}
-      <Link href="/login" className="text-center text-sm underline underline-offset-4">
+      <Link href="/login" className={`${linkClass} justify-center`}>
         Voltar ao login
       </Link>
     </>
