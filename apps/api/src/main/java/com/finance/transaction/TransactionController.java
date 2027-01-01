@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.groups.Default;
@@ -90,6 +91,7 @@ class TransactionController {
      * Cadastro e edição enviam todos os campos; o que faltar fica vazio.
      *
      * @param version obrigatória na edição e ignorada no cadastro
+     * @param payment só no cadastro, para o que já foi pago por inteiro
      */
     record TransactionRequest(
             @NotNull CategoryType type,
@@ -102,7 +104,11 @@ class TransactionController {
             @Size(max = 150) @Pattern(regexp = "\\P{Cntrl}*") String counterparty,
             PaymentMethod paymentMethod,
             @Size(max = 2000) @Pattern(regexp = "[\\P{Cntrl}\\r\\n\\t]*") String description,
-            @NotNull(groups = Edition.class) Long version) {
+            @NotNull(groups = Edition.class) Long version,
+            @Null(groups = Edition.class) @Valid FullPayment payment) {
+    }
+
+    record FullPayment(@NotNull UUID accountId, @NotNull LocalDate paymentDate) {
     }
 
     /** Bem abaixo do limite do banco: assim, alguns valores digitados errado não estouram o saldo de uma conta. */

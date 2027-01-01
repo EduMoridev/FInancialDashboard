@@ -1897,6 +1897,20 @@
         },
         "required" : [ "email", "id" ]
       },
+      "FullPayment" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "accountId", "paymentDate" ]
+      },
       "GoogleStatus" : {
         "type" : "object",
         "properties" : {
@@ -2148,6 +2162,9 @@
           "dueDate" : {
             "type" : "string",
             "format" : "date"
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/FullPayment"
           },
           "paymentMethod" : {
             "type" : "string",

@@ -81,6 +81,10 @@ class Transactions {
                         default_account_id, counterparty, payment_method, description, user_id, id)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, userId, id, request);
+            if (request.payment() != null) {
+                payments.pay(new Target(userId, id, request.type(), request.categoryId()),
+                        request.payment().accountId(), amount(request.amount()), request.payment().paymentDate());
+            }
             return id;
         }));
     }

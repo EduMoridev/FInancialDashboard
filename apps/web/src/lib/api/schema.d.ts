@@ -426,6 +426,12 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        FullPayment: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: date */
+            paymentDate: string;
+        };
         GoogleStatus: {
             enabled: boolean;
             linked: boolean;
@@ -516,6 +522,7 @@ export interface components {
             description?: string;
             /** Format: date */
             dueDate?: string;
+            payment?: components["schemas"]["FullPayment"];
             /** @enum {string} */
             paymentMethod?: "PIX" | "CASH" | "DEBIT_CARD" | "BOLETO" | "BANK_TRANSFER" | "OTHER";
             title: string;

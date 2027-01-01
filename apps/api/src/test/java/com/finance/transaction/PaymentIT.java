@@ -93,6 +93,25 @@ class PaymentIT {
     }
 
     @Test
+    void recordsWhatWasAlreadyPaidInOneStep() throws Exception {
+        Map<String, Object> paid = fields("150.00", "payment", Map.of("accountId", account, "paymentDate", DECEMBER));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            create("mesma", paid).andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.paymentStatus").value("SETTLED"));
+        }
+        assertThat(balance(account)).isEqualTo("850.00");
+
+        // Se o pagamento é recusado, a transação também não fica.
+        refused(create("outra", fields("150.00", "payment", Map.of("accountId", account, "paymentDate", "2025-12-31"))),
+                "INVALID_PAYMENT_DATE");
+        list().andExpect(jsonPath("$.totalElements").value(1));
+        create("sem conta", fields("150.00", "payment", Map.of("paymentDate", DECEMBER)))
+                .andExpect(status().isBadRequest());
+        paid.put("version", 0);
+        update(transaction("1.00"), paid).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void incomeIncreasesTheBalance() throws Exception {
         String id = transaction("250.50", "type", "INCOME");
 
@@ -493,8 +512,11 @@ class PaymentIT {
     }
 
     private String transaction(String amount, Object... changes) throws Exception {
-        return id(send(post("/api/v1/transactions").header("Idempotency-Key", UUID.randomUUID()),
-                fields(amount, changes)).andExpect(status().isCreated()));
+        return id(create(UUID.randomUUID().toString(), fields(amount, changes)).andExpect(status().isCreated()));
+    }
+
+    private ResultActions create(String key, Map<String, Object> fields) throws Exception {
+        return send(post("/api/v1/transactions").header("Idempotency-Key", key), fields);
     }
 
     private String category(String type) throws Exception {
