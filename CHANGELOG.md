@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- F03, fatia 1: `Money` exato por moeda e ledger de partidas dobradas, com estorno e com equilíbrio, dono, moeda e imutabilidade garantidos no PostgreSQL.
 - Especificação de planejamento v1.0 consolidada em 2026-12-03.
 - Nenhuma release de software criada por este pacote; iniciar F01 e seguir roadmap.
 - F02, fatia 4: recuperação de senha por link de uso único enviado pela API do Gmail (perfil `gmail`); em desenvolvimento, o e-mail aparece no log.
